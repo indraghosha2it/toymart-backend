@@ -101,7 +101,7 @@ router.put('/update/:userId', protect, authorize('super_admin'), async (req, res
   'manage_navbar', 'create_banner', 'manage_banner', 'manage_homepage', 'manage_footer', 'manage_why_choose_us',
   'terms_management', 'privacy_management', 'contact_management', 'about_management',
   // ⭐ NEW — Website additions
-  'deal_management', 'trust_results_management', 'video_management', 'review_management',
+  'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management',
   // Pixel
   'pixel_settings', 'custom_code',
   // Reviews
@@ -118,7 +118,11 @@ router.put('/update/:userId', protect, authorize('super_admin'), async (req, res
 ];
       // Remove any invalid keys
       const validAccess = dashboardAccess
-        .map(key => key === 'achievement_management' ? 'review_management' : key)
+        .map(key => {
+          if (key === 'achievement_management') return 'review_management';
+          if (key === 'video_management') return 'sale_banner_management';
+          return key;
+        })
         .filter(key => validPageKeys.includes(key));
       if (validAccess.length !== dashboardAccess.length) {
         console.warn('Some dashboard access keys were invalid and removed');
@@ -239,7 +243,7 @@ router.get('/dashboard-access', protect, async (req, res) => {
   'all_barcodes', 'barcode_scanner',                      // ⭐ NEW
   'manage_navbar', 'create_banner', 'manage_banner', 'manage_homepage', 'manage_footer', 'manage_why_choose_us',
   'terms_management', 'privacy_management', 'contact_management', 'about_management',
-  'deal_management', 'trust_results_management', 'video_management', 'review_management',  // ⭐ NEW
+  'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management',  // ⭐ NEW
   'pixel_settings', 'custom_code',
   'manage_reviews',
   'manage_courses', 'coupons',                            // ⭐ NEW
@@ -304,7 +308,7 @@ router.get('/dashboard-access', protect, async (req, res) => {
     'all_products', 'create_products', 'product_cost', 'create_category', 'manage_brands', 'manage_tags',
     'all_barcodes', 'barcode_scanner',                     // ⭐ NEW
     'manage_navbar', 'create_banner', 'manage_banner', 'manage_homepage', 'manage_footer',
-    'deal_management', 'trust_results_management', 'video_management', 'review_management',  // ⭐ NEW
+    'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management',  // ⭐ NEW
     'terms_management', 'privacy_management', 'contact_management', 'about_management',
     'pixel_settings', 'custom_code',
     'manage_reviews',
@@ -319,7 +323,7 @@ router.get('/dashboard-access', protect, async (req, res) => {
     'all_products', 'create_products', 'product_cost', 'create_category', 'manage_brands', 'manage_tags',
     'all_barcodes',                                        // ⭐ NEW
     'manage_navbar', 'create_banner', 'manage_banner', 'manage_homepage', 'manage_footer',
-    'deal_management', 'trust_results_management', 'video_management', 'review_management',  // ⭐ NEW
+    'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management',  // ⭐ NEW
     'terms_management', 'privacy_management', 'contact_management', 'about_management',
     'pixel_settings', 'custom_code',
     'manage_reviews',
@@ -468,7 +472,7 @@ router.get('/page-keys', protect, authorize('super_admin'), async (req, res) => 
     { key: 'deal_management', label: 'Deal Management', category: 'Website Layout' },
     { key: 'trust_results_management', label: 'Trust Results', category: 'Website Layout' },
     // ⭐ NEW — Website additions
-    { key: 'video_management', label: 'Video Management', category: 'Website Layout' },
+    { key: 'sale_banner_management', label: 'Sale Banner Management', category: 'Website Layout' },
     { key: 'review_management', label: 'Review Management', category: 'Website Layout' },
     { key: 'terms_management', label: 'Terms Management', category: 'Website Layout' },
     { key: 'privacy_management', label: 'Privacy Management', category: 'Website Layout' },

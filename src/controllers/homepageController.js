@@ -459,48 +459,86 @@ const getPublicHomepage = async (req, res) => {
     // ONLY show active sections to the public
     const activeSections = settings.sections.filter(section => section.isActive !== false);
 
-    const populatedSections = await Promise.all(
-      activeSections.map(async (section) => {
-        // System sections that don't need product population
-        const noProductTypes = [
-          'hero',
-          'toy_age',
-          'deals',
-          'featured',
-          'banner_sale',
-          'categories',
-          'big_sale',
-          'reviews'
-        ];
+  const populatedSections = await Promise.all(
+  activeSections.map(async (section) => {
+    // 1. System sections — no product population needed
+    const noProductTypes = [
+      'hero',
+      'toy_age',
+      'deals',
+      'featured',
+      'banner_sale',
+      'categories',
+      'big_sale',
+      'reviews'
+    ];
 
-        if (noProductTypes.includes(section.type)) {
-          return {
-            ...section.toObject(),
-            products: []
-          };
-        }
+    if (noProductTypes.includes(section.type)) {
+      return {
+        ...section.toObject(),
+        products: []
+      };
+    }
 
-        // Custom sections - populate products
-        if (section.items && section.items.length > 0) {
-          const productIds = section.items.map(item => item.productId);
-          const products = await Product.find({
-            _id: { $in: productIds },
-            isActive: true
-          })
-            .select('productName brand images regularPrice discountPrice stockQuantity tags rating reviewStats slug unit')
-            .populate('category', 'name slug')
-            .populate('tags', 'name image')
-            .lean();
+    // 2. ✅ CATEGORY section — auto-fetch all active products in that category
+    if (section.type === 'category') {
+      if (!section.categoryId) {
+        console.log(`⚠️ Category section "${section.name}" has no categoryId set`);
+        return {
+          ...section.toObject(),
+          products: []
+        };
+      }
 
-          return {
-            ...section.toObject(),
-            products: products
-          };
-        }
-
-        return section.toObject();
+      const products = await Product.find({
+        category: section.categoryId,
+        isActive: true
       })
-    );
+        .select('productName brand images regularPrice discountPrice stockQuantity tags rating reviewStats slug unit stockAlertQuantity')
+        .populate('category', 'name slug')
+        .populate('tags', 'name image')
+        .sort({ createdAt: -1 })
+        .lean();
+
+      console.log(`📦 Category section "${section.name}" → ${products.length} products (categoryId: ${section.categoryId})`);
+
+      return {
+        ...section.toObject(),
+        products
+      };
+    }
+
+    // 3. CUSTOM section — populate by hand-picked items (preserve admin order)
+    if (section.items && section.items.length > 0) {
+      const productIds = section.items.map(item => item.productId);
+      const products = await Product.find({
+        _id: { $in: productIds },
+        isActive: true
+      })
+        .select('productName brand images regularPrice discountPrice stockQuantity tags rating reviewStats slug unit stockAlertQuantity')
+        .populate('category', 'name slug')
+        .populate('tags', 'name image')
+        .lean();
+
+      // Preserve the displayOrder set in the admin
+      const productMap = new Map(products.map(p => [p._id.toString(), p]));
+      const orderedProducts = [...section.items]
+        .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0))
+        .map(item => productMap.get(item.productId.toString()))
+        .filter(Boolean);
+
+      return {
+        ...section.toObject(),
+        products: orderedProducts
+      };
+    }
+
+    return {
+      ...section.toObject(),
+      products: []
+    };
+  })
+);
 
     const sortedSections = populatedSections.sort(
       (a, b) => (a.displayOrder || 0) - (b.displayOrder || 0)
@@ -641,6 +679,7 @@ const updateHomepage = async (req, res) => {
           isActive: isActiveValue,
           displayOrder: section.displayOrder !== undefined ? section.displayOrder : index,
           items: section.items || [],
+          categoryId: section.categoryId || null,
           customTitle: section.customTitle || '',
           customDescription: section.customDescription || '',
           layout: section.layout || 'grid',

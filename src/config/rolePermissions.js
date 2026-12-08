@@ -116,7 +116,7 @@ const rolePermissions = {
       'manage_navbar', 'create_banner', 'manage_banner', 'manage_homepage', 'manage_footer', 'manage_why_choose_us',
       'terms_management', 'privacy_management', 'contact_management', 'about_management',
       // ⭐ NEW — Website Layout additions
-      'deal_management', 'trust_results_management', 'video_management', 'review_management',
+      'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management',
       // Pixel
       'pixel_settings', 'custom_code',
       // Reviews
@@ -150,7 +150,7 @@ const rolePermissions = {
       'manage_navbar', 'create_banner', 'manage_banner', 'manage_homepage', 'manage_footer', 'manage_why_choose_us',
       'terms_management', 'privacy_management', 'contact_management', 'about_management',
       // ⭐ Website additions
-      'deal_management', 'trust_results_management', 'video_management', 'review_management',
+      'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management',
       'pixel_settings', 'custom_code',
       'manage_reviews',
       // ⭐ Courses & Coupons
@@ -178,7 +178,7 @@ const rolePermissions = {
       'manage_navbar', 'create_banner', 'manage_banner', 'manage_homepage', 'manage_footer', 'manage_why_choose_us',
       'terms_management', 'privacy_management', 'contact_management', 'about_management',
       // ⭐ Website additions (optional)
-      'deal_management', 'trust_results_management', 'video_management', 'review_management',
+      'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management',
       'pixel_settings', 'custom_code',
       'manage_reviews',
       'media_library', 'settings'

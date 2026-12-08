@@ -139,7 +139,8 @@ const sectionSchema = new mongoose.Schema({
       'categories',    // Categories
       'big_sale',      // BigSaleSection
       'reviews',       // ReviewsSection ✅ ADDED
-      'custom'         // ProductGridSection (custom products)
+      'custom',        // ProductGridSection (custom products)
+       'category'
     ],
     required: true
   },
@@ -152,6 +153,10 @@ const sectionSchema = new mongoose.Schema({
     default: 0
   },
   items: [sectionItemSchema],
+  categoryId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Category'
+  },
   // For custom sections with product selection
   customTitle: {
     type: String,
