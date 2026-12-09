@@ -1,5 +1,16 @@
 
+
 // const Banner = require('../models/Banner');
+
+// // ============================================================
+// // DEFAULT FEATURES (matches HeroBanner fallback)
+// // ============================================================
+// const DEFAULT_FEATURES = [
+//   { icon: '🛡️', title: 'Safe & Ad-Free', order: 0 },
+//   { icon: '⭐', title: 'Expert Curated', order: 1 },
+//   { icon: '📚', title: 'Learn Through Play', order: 2 },
+//   { icon: '❤️', title: 'For Ages 4–12', order: 3 }
+// ];
 
 // // ============================================================
 // // HELPER: Create default banner config
@@ -8,27 +19,19 @@
 //   const defaultConfig = {
 //     slides: [
 //       {
-//         title: '',
 //         bgImage: '/images/hh.PNG',
-//         ctaLabel: 'Explore the Collection',
 //         ctaHref: '/collection',
 //         displayOrder: 0,
 //         isActive: true
 //       },
 //       {
-//         title: '',
 //         bgImage: '/images/hh2.PNG',
-//         ctaLabel: 'Shop New Arrivals',
 //         ctaHref: '/new-arrivals',
 //         displayOrder: 1,
 //         isActive: true
 //       }
 //     ],
-//     announcements: [
-//       { text: '🚚 Free Delivery on orders over ৳1000', order: 0, isActive: true },
-//       { text: '💳 Cash on Delivery Available', order: 1, isActive: true },
-//       { text: '🎁 Get 10% Off on Your First Order', order: 2, isActive: true }
-//     ],
+//     features: DEFAULT_FEATURES,
 //     isActive: true
 //   };
 
@@ -38,7 +41,7 @@
 // };
 
 // // ============================================================
-// // PUBLIC: Get homepage data (slides + announcements)
+// // PUBLIC: Get homepage data (slides + features)
 // // ============================================================
 // const getBannerForHomepage = async (req, res) => {
 //   res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
@@ -55,34 +58,33 @@
 //       .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0))
 //       .map((s) => ({
 //         id: s._id,
-//         title: s.title || '', // ✅ per-slide title
 //         bgImage: s.bgImage || '/images/hh.PNG',
-//         ctaLabel: s.ctaLabel || '',
-//         ctaHref: s.ctaHref || '/products'
+//         ctaHref: s.ctaHref || '',
+//         displayOrder: s.displayOrder || 0
 //       }));
 
-//     // Filter active announcements
-//     const activeAnnouncements = (config.announcements || [])
-//       .filter((a) => a.isActive !== false)
+//     // Features (already fixed at 4 slots max)
+//     const features = (config.features || [])
+//       .slice()
 //       .sort((a, b) => (a.order || 0) - (b.order || 0))
-//       .map((a) => ({
-//         id: a._id,
-//         text: a.text,
-//         order: a.order
+//       .map((f) => ({
+//         id: f._id,
+//         icon: f.icon || '',
+//         title: f.title || ''
 //       }));
 
 //     res.json({
 //       success: true,
 //       data: {
 //         slides: activeSlides,
-//         announcements: activeAnnouncements
+//         features
 //       }
 //     });
 //   } catch (error) {
 //     console.error('❌ Get homepage banner error:', error);
 //     res.json({
 //       success: true,
-//       data: { slides: [], announcements: [] },
+//       data: { slides: [], features: [] },
 //       error: error.message
 //     });
 //   }
@@ -124,30 +126,31 @@
 //       config = await createDefaultConfig(req.user.id);
 //     }
 
-//     const { slides, announcements, isActive } = req.body;
+//     const { slides, features, isActive } = req.body;
 
+//     // ----- Slides -----
 //     if (Array.isArray(slides)) {
 //       config.slides = slides.map((s, idx) => ({
 //         _id: s._id,
-//         title: s.title || '', // ✅ per-slide title
 //         bgImage: s.bgImage,
-//         ctaLabel: s.ctaLabel || '',
-//         ctaHref: s.ctaHref || '/products',
+//         ctaHref: s.ctaHref || '', // optional, no forced default
 //         displayOrder:
 //           s.displayOrder !== undefined ? s.displayOrder : idx,
 //         isActive: s.isActive !== false
 //       }));
 //     }
 
-//     if (Array.isArray(announcements)) {
-//       config.announcements = announcements.map((a, idx) => ({
-//         _id: a._id,
-//         text: a.text,
-//         order: a.order !== undefined ? a.order : idx,
-//         isActive: a.isActive !== false
+//     // ----- Features (max 4) -----
+//     if (Array.isArray(features)) {
+//       config.features = features.slice(0, 4).map((f, idx) => ({
+//         _id: f._id,
+//         icon: f.icon || '',
+//         title: f.title || '',
+//         order: f.order !== undefined ? f.order : idx
 //       }));
 //     }
 
+//     // ----- Global toggle -----
 //     if (isActive !== undefined) {
 //       config.isActive = isActive;
 //     }
@@ -204,24 +207,20 @@
 //         data: {
 //           slides: 0,
 //           activeSlides: 0,
-//           announcements: 0,
-//           activeAnnouncements: 0
+//           features: 0
 //         }
 //       });
 //     }
 
 //     const slides = config.slides || [];
-//     const announcements = config.announcements || [];
+//     const features = config.features || [];
 
 //     res.json({
 //       success: true,
 //       data: {
 //         slides: slides.length,
 //         activeSlides: slides.filter((s) => s.isActive !== false).length,
-//         announcements: announcements.length,
-//         activeAnnouncements: announcements.filter(
-//           (a) => a.isActive !== false
-//         ).length
+//         features: features.length
 //       }
 //     });
 //   } catch (error) {
@@ -241,7 +240,7 @@
 const Banner = require('../models/Banner');
 
 // ============================================================
-// DEFAULT FEATURES (matches HeroBanner fallback)
+// DEFAULT FEATURES
 // ============================================================
 const DEFAULT_FEATURES = [
   { icon: '🛡️', title: 'Safe & Ad-Free', order: 0 },
@@ -251,7 +250,63 @@ const DEFAULT_FEATURES = [
 ];
 
 // ============================================================
-// HELPER: Create default banner config
+// HELPERS
+// ============================================================
+const YOUTUBE_REGEX =
+  /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/))([\w-]{11})/;
+
+const extractYouTubeId = (input) => {
+  if (!input) return '';
+  const s = String(input).trim();
+  // Already just an ID
+  if (/^[\w-]{11}$/.test(s)) return s;
+  const m = s.match(YOUTUBE_REGEX);
+  return m ? m[1] : '';
+};
+
+const normalizeVideo = (video = {}) => {
+  const source = video.source === 'youtube' ? 'youtube' : 'upload';
+  const youtubeId =
+    source === 'youtube'
+      ? extractYouTubeId(video.youtubeId || video.youtubeUrl || '')
+      : '';
+
+  return {
+    source,
+    videoUrl: (video.videoUrl || '').trim(),
+    publicId: (video.publicId || '').trim(),
+    youtubeId,
+    posterImage: (video.posterImage || '').trim(),
+    ctaHref: (video.ctaHref || '').trim(),
+    autoplay: video.autoplay !== false,
+    loop: video.loop !== false,
+    muted: video.muted !== false
+  };
+};
+
+// Returns a video object only if it can actually be played
+const getPlayableVideo = (config) => {
+  if (!config || config.mediaMode !== 'video') return null;
+  const v = config.video || {};
+  const hasUpload = !!v.videoUrl;
+  const hasYoutube = !!v.youtubeId;
+
+  if (!hasUpload && !hasYoutube) return null;
+
+  return {
+    source: v.source === 'youtube' ? 'youtube' : 'upload',
+    videoUrl: v.videoUrl || '',
+    youtubeId: v.youtubeId || '',
+    posterImage: v.posterImage || '',
+    ctaHref: v.ctaHref || '',
+    autoplay: v.autoplay !== false,
+    loop: v.loop !== false,
+    muted: v.muted !== false
+  };
+};
+
+// ============================================================
+// DEFAULT CONFIG
 // ============================================================
 const createDefaultConfig = async (userId = null) => {
   const defaultConfig = {
@@ -270,6 +325,17 @@ const createDefaultConfig = async (userId = null) => {
       }
     ],
     features: DEFAULT_FEATURES,
+    mediaMode: 'image',
+    video: {
+      source: 'upload',
+      videoUrl: '',
+      youtubeId: '',
+      posterImage: '',
+      ctaHref: '',
+      autoplay: true,
+      loop: true,
+      muted: true
+    },
     isActive: true
   };
 
@@ -279,18 +345,17 @@ const createDefaultConfig = async (userId = null) => {
 };
 
 // ============================================================
-// PUBLIC: Get homepage data (slides + features)
+// PUBLIC: Homepage data
 // ============================================================
 const getBannerForHomepage = async (req, res) => {
   res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
   try {
     let config = await Banner.findOne({ isActive: true });
+    if (!config) config = await createDefaultConfig();
 
-    if (!config) {
-      config = await createDefaultConfig();
-    }
+    const playableVideo = getPlayableVideo(config);
 
-    // Filter active slides
+    // Image mode (or video broken → safe fallback to images)
     const activeSlides = (config.slides || [])
       .filter((s) => s.isActive !== false)
       .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0))
@@ -301,7 +366,6 @@ const getBannerForHomepage = async (req, res) => {
         displayOrder: s.displayOrder || 0
       }));
 
-    // Features (already fixed at 4 slots max)
     const features = (config.features || [])
       .slice()
       .sort((a, b) => (a.order || 0) - (b.order || 0))
@@ -314,36 +378,32 @@ const getBannerForHomepage = async (req, res) => {
     res.json({
       success: true,
       data: {
-        slides: activeSlides,
-        features
+        mediaMode: playableVideo ? 'video' : 'image',
+        slides: playableVideo ? [] : activeSlides,
+        features,
+        video: playableVideo
       }
     });
   } catch (error) {
     console.error('❌ Get homepage banner error:', error);
     res.json({
       success: true,
-      data: { slides: [], features: [] },
+      data: { mediaMode: 'image', slides: [], features: [], video: null },
       error: error.message
     });
   }
 };
 
 // ============================================================
-// ADMIN: Get full banner config
+// ADMIN: Get full config
 // ============================================================
 const getAdminBanner = async (req, res) => {
   res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
   try {
     let config = await Banner.findOne();
+    if (!config) config = await createDefaultConfig(req.user.id);
 
-    if (!config) {
-      config = await createDefaultConfig(req.user.id);
-    }
-
-    res.json({
-      success: true,
-      data: config
-    });
+    res.json({ success: true, data: config });
   } catch (error) {
     console.error('❌ Get admin banner error:', error);
     res.status(500).json({
@@ -354,24 +414,26 @@ const getAdminBanner = async (req, res) => {
 };
 
 // ============================================================
-// ADMIN: Update full banner config
+// ADMIN: Update
 // ============================================================
 const updateBanner = async (req, res) => {
   try {
     let config = await Banner.findOne();
+    if (!config) config = await createDefaultConfig(req.user.id);
 
-    if (!config) {
-      config = await createDefaultConfig(req.user.id);
+    const { slides, features, isActive, mediaMode, video } = req.body;
+
+    // ----- Media mode -----
+    if (mediaMode === 'image' || mediaMode === 'video') {
+      config.mediaMode = mediaMode;
     }
-
-    const { slides, features, isActive } = req.body;
 
     // ----- Slides -----
     if (Array.isArray(slides)) {
       config.slides = slides.map((s, idx) => ({
         _id: s._id,
         bgImage: s.bgImage,
-        ctaHref: s.ctaHref || '', // optional, no forced default
+        ctaHref: s.ctaHref || '',
         displayOrder:
           s.displayOrder !== undefined ? s.displayOrder : idx,
         isActive: s.isActive !== false
@@ -388,12 +450,31 @@ const updateBanner = async (req, res) => {
       }));
     }
 
+    // ----- Video -----
+    if (video && typeof video === 'object') {
+      config.video = normalizeVideo(video);
+    }
+
     // ----- Global toggle -----
     if (isActive !== undefined) {
       config.isActive = isActive;
     }
 
     config.updatedBy = req.user.id;
+
+    // Validate. In video mode, we MUST have a source.
+    try {
+      await config.validate();
+    } catch (validationErr) {
+      return res.status(400).json({
+        success: false,
+        error:
+          validationErr.errors?.video?.message ||
+          validationErr.message ||
+          'Validation failed'
+      });
+    }
+
     await config.save();
 
     res.json({
@@ -411,7 +492,7 @@ const updateBanner = async (req, res) => {
 };
 
 // ============================================================
-// ADMIN: Reset to defaults
+// ADMIN: Reset
 // ============================================================
 const resetBanner = async (req, res) => {
   try {
@@ -445,20 +526,26 @@ const getBannerStats = async (req, res) => {
         data: {
           slides: 0,
           activeSlides: 0,
-          features: 0
+          features: 0,
+          mediaMode: 'image',
+          hasVideo: false
         }
       });
     }
 
     const slides = config.slides || [];
     const features = config.features || [];
+    const v = config.video || {};
+    const hasVideo = !!(v.videoUrl || v.youtubeId);
 
     res.json({
       success: true,
       data: {
         slides: slides.length,
         activeSlides: slides.filter((s) => s.isActive !== false).length,
-        features: features.length
+        features: features.length,
+        mediaMode: config.mediaMode || 'image',
+        hasVideo
       }
     });
   } catch (error) {

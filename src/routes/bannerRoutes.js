@@ -1,4 +1,5 @@
 
+
 // const express = require('express');
 // const router = express.Router();
 // const {
@@ -46,16 +47,11 @@ const {
   getBannerStats
 } = require('../controllers/bannerController');
 
-// ============================================================
 // PUBLIC
-// ============================================================
 router.get('/homepage', getBannerForHomepage);
 
-// ============================================================
 // PROTECTED — ADMIN
-// ============================================================
 router.use(protect);
-
 router.get('/admin', isModeratorOrAdmin, getAdminBanner);
 router.put('/admin', isModeratorOrAdmin, updateBanner);
 router.post('/admin/reset', isModeratorOrAdmin, resetBanner);
