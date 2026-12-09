@@ -105,7 +105,7 @@ router.put('/update/:userId', protect, authorize('super_admin'), async (req, res
   // Pixel
   'pixel_settings', 'custom_code',
   // Reviews
-  'manage_reviews',
+  'manage_reviews', 'manage_review_video',
   // ⭐ NEW — Courses & Coupons
   'manage_courses', 'coupons',
   // User Management
@@ -245,7 +245,7 @@ router.get('/dashboard-access', protect, async (req, res) => {
   'terms_management', 'privacy_management', 'contact_management', 'about_management',
   'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management',  // ⭐ NEW
   'pixel_settings', 'custom_code',
-  'manage_reviews',
+  'manage_reviews', 'manage_review_video',
   'manage_courses', 'coupons',                            // ⭐ NEW
   'create_users', 'manage_users', 'manage_customers', 'role_management',
   'inventory',                                            // ⭐ NEW
@@ -311,7 +311,7 @@ router.get('/dashboard-access', protect, async (req, res) => {
     'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management',  // ⭐ NEW
     'terms_management', 'privacy_management', 'contact_management', 'about_management',
     'pixel_settings', 'custom_code',
-    'manage_reviews',
+    'manage_reviews', 'manage_review_video',
     'manage_courses', 'coupons',                           // ⭐ NEW
     'create_users', 'manage_users', 'manage_customers',
     'inventory',                                           // ⭐ NEW
@@ -326,7 +326,7 @@ router.get('/dashboard-access', protect, async (req, res) => {
     'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management',  // ⭐ NEW
     'terms_management', 'privacy_management', 'contact_management', 'about_management',
     'pixel_settings', 'custom_code',
-    'manage_reviews',
+    'manage_reviews', 'manage_review_video',
     'media_library'
   ],
   call_center_agent: [
@@ -483,6 +483,7 @@ router.get('/page-keys', protect, authorize('super_admin'), async (req, res) => 
     { key: 'custom_code', label: 'Custom Code', category: 'Pixel' },
     // Reviews
     { key: 'manage_reviews', label: 'Manage Reviews', category: 'Reviews' },
+    { key: 'manage_review_video', label: 'Manage Review Video', category: 'Reviews' },
     // ⭐ NEW — Courses & Coupons
     { key: 'manage_courses', label: 'Manage Courses', category: 'Content' },
     { key: 'coupons', label: 'Manage Coupons', category: 'Content' },

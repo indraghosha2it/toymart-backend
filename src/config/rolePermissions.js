@@ -120,7 +120,7 @@ const rolePermissions = {
       // Pixel
       'pixel_settings', 'custom_code',
       // Reviews
-      'manage_reviews',
+      'manage_reviews', 'manage_review_video',
       // ⭐ NEW — Courses & Coupons
       'manage_courses', 'coupons',
       // User Management
@@ -152,7 +152,7 @@ const rolePermissions = {
       // ⭐ Website additions
       'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management',
       'pixel_settings', 'custom_code',
-      'manage_reviews',
+      'manage_reviews', 'manage_review_video',
       // ⭐ Courses & Coupons
       'manage_courses', 'coupons',
       'create_users', 'manage_users', 'manage_customers',
@@ -180,7 +180,7 @@ const rolePermissions = {
       // ⭐ Website additions (optional)
       'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management',
       'pixel_settings', 'custom_code',
-      'manage_reviews',
+      'manage_reviews', 'manage_review_video',
       'media_library', 'settings'
     ]
   },

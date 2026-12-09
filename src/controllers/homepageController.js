@@ -470,7 +470,8 @@ const getPublicHomepage = async (req, res) => {
       'banner_sale',
       'categories',
       'big_sale',
-      'reviews'
+      'reviews',
+      'videos'
     ];
 
     if (noProductTypes.includes(section.type)) {
@@ -895,6 +896,14 @@ const createDefaultSettings = async () => {
         type: 'reviews',
         isActive: true,
         displayOrder: 7,
+        items: []
+      },
+      {
+        id: generateId(),
+        name: 'Video Section',
+        type: 'videos',
+        isActive: true,
+        displayOrder: 8,
         items: []
       }
     ],

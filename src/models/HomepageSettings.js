@@ -139,6 +139,7 @@ const sectionSchema = new mongoose.Schema({
       'categories',    // Categories
       'big_sale',      // BigSaleSection
       'reviews',       // ReviewsSection ✅ ADDED
+      'videos',         // VideoSection
       'custom',        // ProductGridSection (custom products)
        'category'
     ],

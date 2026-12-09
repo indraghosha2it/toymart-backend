@@ -66,6 +66,7 @@ const courseRoutes = require('./src/routes/courseRoutes');
 const reviewSectionRoutes = require('./src/routes/reviewSectionRoutes');
 // Add with other route imports
 const saleBannerRoutes = require('./src/routes/saleBannerRoutes');
+const videoReviewRoutes = require('./src/routes/videoReviewRoutes');
 
 
 
@@ -281,6 +282,8 @@ app.use('/api/barcodes', barcodeRoutes);
 
 // Add with other route usage
 app.use('/api/sale-banners', saleBannerRoutes);
+
+app.use('/api/video-reviews', videoReviewRoutes);
 
 // Footer Routes
 // app.use('/api/footer', footerRoutes);
