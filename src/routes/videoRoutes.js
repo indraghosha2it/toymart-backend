@@ -1,3 +1,33 @@
+// const express = require('express');
+// const router = express.Router();
+// const { protect, isModeratorOrAdmin } = require('../middleware/authMiddleware');
+// const {
+//   getPublicVideos,
+//   getAdminVideos,
+//   createVideo,
+//   updateVideo,
+//   deleteVideo,
+//   toggleVideoStatus,
+//   reorderVideos
+// } = require('../controllers/videoController');
+
+// // ============================================================
+// // PUBLIC
+// // ============================================================
+// router.get('/', getPublicVideos);
+
+// // ============================================================
+// // ADMIN
+// // ============================================================
+// router.get('/admin', protect, isModeratorOrAdmin, getAdminVideos);
+// router.post('/admin', protect, isModeratorOrAdmin, createVideo);
+// router.put('/admin/reorder', protect, isModeratorOrAdmin, reorderVideos);
+// router.put('/admin/:id', protect, isModeratorOrAdmin, updateVideo);
+// router.delete('/admin/:id', protect, isModeratorOrAdmin, deleteVideo);
+// router.patch('/admin/:id/toggle', protect, isModeratorOrAdmin, toggleVideoStatus);
+
+// module.exports = router;
+
 
 const express = require('express');
 const router = express.Router();
