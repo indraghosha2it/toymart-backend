@@ -132,6 +132,7 @@ const updateEmbeddedProductInCategory = async (categoryId, productId, updateData
           'products.$.isActive': updateData.isActive,
           'products.$.rating': updateData.rating,
           'products.$.additionalInfo': updateData.additionalInfo,
+          'products.$.additionalPoints': updateData.additionalPoints,
           'products.$.faqs': updateData.faqs,
           'products.$.images': updateData.images,
           'products.$.subcategoryId': updateData.subcategoryId,
@@ -188,6 +189,7 @@ const createProduct = async (req, res) => {
       isActive,
       rating,
       additionalInfo,
+      additionalPoints,
       faqs,
       metaSettings,
       images,
@@ -371,6 +373,16 @@ const createProduct = async (req, res) => {
       processedAdditionalInfo = additionalInfo;
     }
 
+    const processedAdditionalPoints = Array.isArray(additionalPoints)
+      ? additionalPoints.map(point => ({
+          id: point.id || '',
+          icon: point.icon || '',
+          title: point.title || '',
+          details: point.details || '',
+          url: point.url || ''
+        }))
+      : [];
+
     // Process FAQs
     let processedFaqs = [];
     if (faqs && Array.isArray(faqs)) {
@@ -525,6 +537,7 @@ const createProduct = async (req, res) => {
       isActive: isActive !== undefined ? isActive : true,
       rating: rating || 0,
       additionalInfo: processedAdditionalInfo,
+      additionalPoints: processedAdditionalPoints,
       faqs: processedFaqs,
       metaSettings: processedMetaSettings,
       images: processedImages,
@@ -580,6 +593,7 @@ const createProduct = async (req, res) => {
       isActive: product.isActive,
       rating: product.rating,
       additionalInfo: processedAdditionalInfo,
+      additionalPoints: product.additionalPoints,
       faqs: processedFaqs,
       subcategoryId: subcategory || null,
       subcategoryName: subcategoryName,
@@ -1907,6 +1921,7 @@ const updateProduct = async (req, res) => {
       isActive,
       rating,
       additionalInfo,
+      additionalPoints,
       faqs,
       metaSettings,
       images,
@@ -2071,6 +2086,16 @@ const updateProduct = async (req, res) => {
     if (additionalInfo && Array.isArray(additionalInfo)) {
       processedAdditionalInfo = additionalInfo;
     }
+
+    const processedAdditionalPoints = Array.isArray(additionalPoints)
+      ? additionalPoints.map(point => ({
+          id: point.id || '',
+          icon: point.icon || '',
+          title: point.title || '',
+          details: point.details || '',
+          url: point.url || ''
+        }))
+      : product.additionalPoints || [];
 
     let processedFaqs = product.faqs || [];
     if (faqs !== undefined) {
@@ -2244,6 +2269,7 @@ const updateProduct = async (req, res) => {
     if (isActive !== undefined) product.isActive = isActive;
     if (rating !== undefined) product.rating = rating;
     if (additionalInfo) product.additionalInfo = processedAdditionalInfo;
+    if (additionalPoints !== undefined) product.additionalPoints = processedAdditionalPoints;
     if (faqs !== undefined) product.faqs = processedFaqs;
     if (metaSettings) product.metaSettings = processedMetaSettings;
     if (images && Array.isArray(images) && images.length > 0) product.images = processedImages;
@@ -2447,6 +2473,7 @@ const updateProduct = async (req, res) => {
       isActive: product.isActive,
       rating: product.rating,
       additionalInfo: processedAdditionalInfo,
+      additionalPoints: product.additionalPoints,
       faqs: processedFaqs,
       subcategoryId: product.subcategory,
       subcategoryName: product.subcategoryName,

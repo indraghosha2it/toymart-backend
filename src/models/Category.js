@@ -7,6 +7,14 @@ const additionalInfoSchema = new mongoose.Schema({
   fieldValue: String
 });
 
+const additionalPointSchema = new mongoose.Schema({
+  id: String,
+  icon: String,
+  title: String,
+  details: String,
+  url: String
+});
+
 // Sub-subcategory schema (nested)
 const childSubcategorySchema = new mongoose.Schema({
   name: {
@@ -155,6 +163,7 @@ const embeddedProductSchema = new mongoose.Schema({
     max: 5
   },
   additionalInfo: [additionalInfoSchema],
+  additionalPoints: [additionalPointSchema],
   videoUrl: {
     type: String,
     default: ''

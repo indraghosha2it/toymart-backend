@@ -83,6 +83,29 @@ const faqSchema = new mongoose.Schema({
   }
 });
 
+const additionalPointSchema = new mongoose.Schema({
+  id: {
+    type: String,
+    default: ''
+  },
+  icon: {
+    type: String,
+    default: ''
+  },
+  title: {
+    type: String,
+    default: ''
+  },
+  details: {
+    type: String,
+    default: ''
+  },
+  url: {
+    type: String,
+    default: ''
+  }
+});
+
 // Meta Settings Schema
 const metaSettingsSchema = new mongoose.Schema({
   metaTitle: {
@@ -576,6 +599,7 @@ const productSchema = new mongoose.Schema({
 
   // Additional Information
   additionalInfo: [additionalInfoSchema],
+  additionalPoints: [additionalPointSchema],
   faqs: [faqSchema],
 
   // Meta Settings
@@ -708,11 +732,11 @@ productSchema.pre('save', async function() {
   }
 
 
-// Generate SKU with NC prefix
+// Generate SKU with TM prefix
 if (!this.skuCode && this.isNew) {
   try {
     const lastProduct = await this.constructor.findOne({
-      skuCode: { $regex: /^NC-/ }
+      skuCode: { $regex: /^TM-/ }        // ← TM
     }).sort({ createdAt: -1 });
 
     let nextSequence = 1001;
@@ -728,17 +752,17 @@ if (!this.skuCode && this.isNew) {
     }
 
     const timestamp = Date.now().toString().slice(0, 5);
-    this.skuCode = `NC-${timestamp}-${nextSequence}`;
+    this.skuCode = `TM-${timestamp}-${nextSequence}`;   // ← TM
 
     const existing = await this.constructor.findOne({ skuCode: this.skuCode });
     if (existing) {
-      this.skuCode = `NC-${timestamp}-${nextSequence}-${Math.floor(Math.random() * 100)}`;
+      this.skuCode = `TM-${timestamp}-${nextSequence}-${Math.floor(Math.random() * 100)}`;  // ← TM
     }
 
     console.log(`Generated SKU: ${this.skuCode} for product: ${this.productName}`);
   } catch (error) {
     console.error('Error generating SKU:', error);
-    this.skuCode = `NC-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    this.skuCode = `TM-${Date.now()}-${Math.floor(Math.random() * 1000)}`;  // ← TM
   }
 }
 });

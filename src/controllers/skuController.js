@@ -1,14 +1,13 @@
 
-
 // // backend/src/controllers/skuController.js
 // const Product = require('../models/Product');
 
-// // Generate unique SKU for products with BB- prefix
+// // Generate unique SKU for products with NC- prefix
 // const generateUniqueSku = async (req, res) => {
 //   try {
-//     // Find the most recent product with a BB- SKU
+//     // Find the most recent product with an NC- SKU
 //     const lastProduct = await Product.findOne({ 
-//       skuCode: { $regex: /^BB-/ } 
+//       skuCode: { $regex: /^NC-/ } 
 //     }).sort({ createdAt: -1 });
     
 //     let newSkuCode;
@@ -22,7 +21,7 @@
 //         if (!isNaN(lastSequence)) {
 //           const newSequence = lastSequence + 1;
 //           const timestamp = Date.now().toString().slice(0, 5);
-//           newSkuCode = `BB-${timestamp}-${newSequence}`;
+//           newSkuCode = `NC-${timestamp}-${newSequence}`;
           
 //           const existing = await Product.findOne({ skuCode: newSkuCode });
 //           if (!existing) {
@@ -35,21 +34,21 @@
 //       }
 //     }
     
-//     // If no existing BB- SKU found, start from 1001
+//     // If no existing NC- SKU found, start from 1001
 //     const timestamp = Date.now().toString().slice(0, 5);
 //     let baseSequence = 1001;
     
-//     // Check if any BB- SKU exists at all
-//     const anyBbSku = await Product.findOne({ 
-//       skuCode: { $regex: /^BB-/ } 
+//     // Check if any NC- SKU exists at all
+//     const anyNcSku = await Product.findOne({ 
+//       skuCode: { $regex: /^NC-/ } 
 //     });
     
-//     if (!anyBbSku) {
-//       newSkuCode = `BB-${timestamp}-${baseSequence}`;
+//     if (!anyNcSku) {
+//       newSkuCode = `NC-${timestamp}-${baseSequence}`;
 //     } else {
 //       // Fallback: generate with timestamp and random number
 //       const randomNum = Math.floor(Math.random() * 1000);
-//       newSkuCode = `BB-${timestamp}-${baseSequence + randomNum}`;
+//       newSkuCode = `NC-${timestamp}-${baseSequence + randomNum}`;
 //     }
     
 //     let isUnique = false;
@@ -60,7 +59,7 @@
 //         isUnique = true;
 //       } else {
 //         const newRandom = Math.floor(Math.random() * 1000);
-//         newSkuCode = `BB-${timestamp}-${baseSequence + newRandom}`;
+//         newSkuCode = `NC-${timestamp}-${baseSequence + newRandom}`;
 //       }
 //       attempts++;
 //     }
@@ -73,7 +72,7 @@
 //   } catch (error) {
 //     console.error('Generate SKU error:', error);
 //     // Fallback with timestamp
-//     const fallbackSku = `BB-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+//     const fallbackSku = `NC-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 //     res.json({
 //       success: true,
 //       data: { skuCode: fallbackSku }
@@ -115,15 +114,16 @@
 // };
 
 
+
 // backend/src/controllers/skuController.js
 const Product = require('../models/Product');
 
-// Generate unique SKU for products with NC- prefix
+// Generate unique SKU for products with TM- prefix
 const generateUniqueSku = async (req, res) => {
   try {
-    // Find the most recent product with an NC- SKU
+    // Find the most recent product with a TM- SKU
     const lastProduct = await Product.findOne({ 
-      skuCode: { $regex: /^NC-/ } 
+      skuCode: { $regex: /^TM-/ } 
     }).sort({ createdAt: -1 });
     
     let newSkuCode;
@@ -137,7 +137,7 @@ const generateUniqueSku = async (req, res) => {
         if (!isNaN(lastSequence)) {
           const newSequence = lastSequence + 1;
           const timestamp = Date.now().toString().slice(0, 5);
-          newSkuCode = `NC-${timestamp}-${newSequence}`;
+          newSkuCode = `TM-${timestamp}-${newSequence}`;
           
           const existing = await Product.findOne({ skuCode: newSkuCode });
           if (!existing) {
@@ -150,21 +150,21 @@ const generateUniqueSku = async (req, res) => {
       }
     }
     
-    // If no existing NC- SKU found, start from 1001
+    // If no existing TM- SKU found, start from 1001
     const timestamp = Date.now().toString().slice(0, 5);
     let baseSequence = 1001;
     
-    // Check if any NC- SKU exists at all
-    const anyNcSku = await Product.findOne({ 
-      skuCode: { $regex: /^NC-/ } 
+    // Check if any TM- SKU exists at all
+    const anyTmSku = await Product.findOne({ 
+      skuCode: { $regex: /^TM-/ } 
     });
     
-    if (!anyNcSku) {
-      newSkuCode = `NC-${timestamp}-${baseSequence}`;
+    if (!anyTmSku) {
+      newSkuCode = `TM-${timestamp}-${baseSequence}`;
     } else {
       // Fallback: generate with timestamp and random number
       const randomNum = Math.floor(Math.random() * 1000);
-      newSkuCode = `NC-${timestamp}-${baseSequence + randomNum}`;
+      newSkuCode = `TM-${timestamp}-${baseSequence + randomNum}`;
     }
     
     let isUnique = false;
@@ -175,7 +175,7 @@ const generateUniqueSku = async (req, res) => {
         isUnique = true;
       } else {
         const newRandom = Math.floor(Math.random() * 1000);
-        newSkuCode = `NC-${timestamp}-${baseSequence + newRandom}`;
+        newSkuCode = `TM-${timestamp}-${baseSequence + newRandom}`;
       }
       attempts++;
     }
@@ -188,7 +188,7 @@ const generateUniqueSku = async (req, res) => {
   } catch (error) {
     console.error('Generate SKU error:', error);
     // Fallback with timestamp
-    const fallbackSku = `NC-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const fallbackSku = `TM-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
     res.json({
       success: true,
       data: { skuCode: fallbackSku }
