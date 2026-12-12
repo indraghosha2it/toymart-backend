@@ -1,314 +1,181 @@
 
-// // backend/src/models/About.js
+// // module.exports = mongoose.model('About', aboutSchema);
+
 // const mongoose = require('mongoose');
 
 // // ============================================================
-// // STATS SCHEMA
+// // REUSABLE
 // // ============================================================
 
-// const statItemSchema = new mongoose.Schema({
-//   icon: {
-//     type: String,
-//     enum: ['FaAward', 'FaUsers', 'GiLipstick', 'FaStar', 'FaHeart', 'FaLeaf', 'FaShieldAlt'],
-//     default: 'FaAward'
-//   },
-//   value: {
-//     type: String,
-//     trim: true,
-//     default: '0'
-//   },
-//   label: {
-//     type: String,
-//     trim: true,
-//     default: 'Stat'
-//   },
-//   displayOrder: {
-//     type: Number,
-//     default: 0
-//   },
-//   isActive: {
-//     type: Boolean,
-//     default: true
-//   }
+// const buttonSchema = new mongoose.Schema({
+//   text: { type: String, default: '' },
+//   link: { type: String, default: '' },
+//   isActive: { type: Boolean, default: true },
 // });
 
-// const statsSchema = new mongoose.Schema({
-//   backgroundImage: {
-//     type: String,
-//     default: '/images/bg5.PNG'
-//   },
-//   items: {
-//     type: [statItemSchema],
-//     default: []
-//   }
+// const galleryImageSchema = new mongoose.Schema({
+//   url: { type: String, default: '' },
+//   alt: { type: String, default: '' },
+//   displayOrder: { type: Number, default: 0 },
+//   isActive: { type: Boolean, default: true },
 // });
 
 // // ============================================================
-// // WHY CHOOSE US SCHEMA
-// // ============================================================
-
-// const whyChooseUsSchema = new mongoose.Schema({
-//   backgroundImage: {
-//     type: String,
-//     default: '/images/bg5.PNG'
-//   },
-//   badge: {
-//     type: String,
-//     default: 'Why Choose Us'
-//   },
-//   title: {
-//     type: String,
-//     default: 'Beauty Is Power, A Smile Is Its Word'
-//   },
-//   description: {
-//     type: String,
-//     default: 'We believe that true beauty starts from within. Our carefully selected products are designed to help you feel confident, radiant, and completely yourself.'
-//   },
-//   buttonText: {
-//     type: String,
-//     default: 'Explore More'
-//   },
-//   buttonLink: {
-//     type: String,
-//     default: '/products'
-//   },
-//   cards: [{
-//     icon: {
-//       type: String,
-//       enum: ['FaLeaf', 'FaHeart', 'FaShieldAlt', 'FaTruck', 'FaStar', 'FaUsers', 'FaAward', 'GiSparkles'],
-//       default: 'FaLeaf'
-//     },
-//     title: {
-//       type: String,
-//       trim: true,
-//       default: 'Card Title'
-//     },
-//     description: {
-//       type: String,
-//       trim: true,
-//       default: 'Card description'
-//     }
-//   }]
-// });
-
-// // ============================================================
-// // STORY SCHEMA
-// // ============================================================
-
-// const storyImageSchema = new mongoose.Schema({
-//   src: {
-//     type: String,
-//     default: ''
-//   },
-//   alt: {
-//     type: String,
-//     default: 'Story image'
-//   },
-//   displayOrder: {
-//     type: Number,
-//     default: 0
-//   },
-//   isActive: {
-//     type: Boolean,
-//     default: true
-//   }
-// });
-
-// const trustIndicatorSchema = new mongoose.Schema({
-//   icon: {
-//     type: String,
-//     enum: ['FaCheckCircle', 'FaShippingFast', 'FaGift', 'FaSmile', 'FaStar', 'FaUsers', 'FaAward'],
-//     default: 'FaCheckCircle'
-//   },
-//   label: {
-//     type: String,
-//     trim: true,
-//     default: 'Trust Indicator'
-//   }
-// });
-
-// const storySchema = new mongoose.Schema({
-//   badge: {
-//     type: String,
-//     default: 'Our Story'
-//   },
-//   title: {
-//     type: String,
-//     default: 'A Journey of Beauty & Trust'
-//   },
-//   paragraphs: {
-//     type: [String],
-//     default: []
-//   },
-//   trustIndicators: {
-//     type: [trustIndicatorSchema],
-//     default: []
-//   },
-//   images: {
-//     type: [storyImageSchema],
-//     default: []
-//   }
-// });
-
-// // ============================================================
-// // HERO SCHEMA - Simplified (Only Left & Right Images)
+// // HERO — single image
 // // ============================================================
 
 // const heroSchema = new mongoose.Schema({
-//   leftImage: {
-//     type: String,
-//     default: '/images/bg1.png'
-//   },
-//   rightImage: {
-//     type: String,
-//     default: '/images/bg8.png'
-//   },
-//   badge: {
-//     type: String,
-//     default: 'About Us'
-//   },
-//   title: {
-//     type: String,
-//     default: 'Redefining Beauty'
-//   },
-//   highlightedText: {
-//     type: String,
-//     default: 'for Everyone'
-//   },
-//   description: {
-//     type: String,
-//     default: 'We believe beauty is for everyone. Our mission is to bring you the finest beauty products with expert care, fast delivery, and a touch of luxury.'
-//   },
-//   buttonText: {
-//     type: String,
-//     default: 'Explore Products'
-//   },
-//   buttonLink: {
-//     type: String,
-//     default: '/products'
-//   },
-//   secondaryButtonText: {
-//     type: String,
-//     default: 'Get in Touch'
-//   },
-//   secondaryButtonLink: {
-//     type: String,
-//     default: '/contact'
-//   }
+//   sectionName: { type: String, default: 'Hero' },
+//   image: { type: String, default: '/images/about1.jpg' },
+//   imageAlt: { type: String, default: 'Handcrafted traditional work' },
+
+//   badge: { type: String, default: 'আমাদের গল্প' },
+//   title: { type: String, default: 'ঐতিহ্যের ছোঁয়ায়' },
+//   highlightedText: { type: String, default: 'হাতের ভালোবাসা' },
+//   description: { type: String, default: '' },
+
+//   primaryButton: { type: buttonSchema, default: () => ({}) },
 // });
 
 // // ============================================================
-// // CURATED FOR YOU SCHEMA
+// // BRAND STORY — UP TO 4 IMAGES + features
 // // ============================================================
 
-// const curatedForYouSchema = new mongoose.Schema({
-//   badge: {
-//     type: String,
-//     default: 'Curated For You'
-//   },
-//   title: {
-//     type: String,
-//     default: 'Beauty, Curated For You'
-//   },
-//   description: {
-//     type: String,
-//     default: 'Discover our handpicked collection of premium beauty products, carefully selected to enhance your natural beauty.'
-//   },
-//   buttonText: {
-//     type: String,
-//     default: 'View All Products'
-//   },
-//   buttonLink: {
-//     type: String,
-//     default: '/products'
-//   },
-//   isActive: {
-//     type: Boolean,
-//     default: true
-//   }
+// const storyFeatureSchema = new mongoose.Schema({
+//   icon: { type: String, default: 'FaLeaf' },
+//   title: { type: String, default: '' },
+//   description: { type: String, default: '' },
+//   isActive: { type: Boolean, default: true },
+// });
+
+// const brandStorySchema = new mongoose.Schema({
+//   sectionName: { type: String, default: 'Brand Story' },
+
+//   // ⬇ up to 4 images
+//   images: { type: [galleryImageSchema], default: [] },
+
+//   imageCaption: { type: String, default: 'আমাদের নিজস্ব কারখানা' },
+
+//   badge: { type: String, default: 'আমাদের সম্পর্কে' },
+//   title: { type: String, default: 'বিস্তৃত ঐতিহ্য,' },
+//   highlightedText: { type: String, default: 'স্বপ্নে নতুন প্রজন্ম' },
+//   description: { type: String, default: '' },
+
+//   features: { type: [storyFeatureSchema], default: [] },
 // });
 
 // // ============================================================
-// // CTA SCHEMA
+// // JOURNEY — timeline items
+// // ============================================================
+
+// const journeyItemSchema = new mongoose.Schema({
+//   year: { type: String, default: '' },
+//   title: { type: String, default: '' },
+//   text: { type: String, default: '' },
+//   image: { type: String, default: '' },
+//   displayOrder: { type: Number, default: 0 },
+//   isActive: { type: Boolean, default: true },
+// });
+
+// const journeySchema = new mongoose.Schema({
+//   sectionName: { type: String, default: 'Journey' },
+//   badge: { type: String, default: 'আমাদের যাত্রা' },
+//   title: { type: String, default: 'শুরু থেকে' },
+//   highlightedText: { type: String, default: 'আজ পর্যন্ত' },
+//   description: { type: String, default: '' },
+//   items: { type: [journeyItemSchema], default: [] },
+// });
+
+// // ============================================================
+// // CRAFTSMANSHIP — cards
+// // ============================================================
+
+// const craftCardSchema = new mongoose.Schema({
+//   title: { type: String, default: '' },
+//   subtitle: { type: String, default: '' },
+//   image: { type: String, default: '' },
+//   displayOrder: { type: Number, default: 0 },
+//   isActive: { type: Boolean, default: true },
+// });
+
+// const craftsmanshipSchema = new mongoose.Schema({
+//   sectionName: { type: String, default: 'Craftsmanship' },
+//   badge: { type: String, default: 'আমাদের কারুশিল্প' },
+//   title: { type: String, default: 'যত্নে তৈরি,' },
+//   highlightedText: { type: String, default: 'ঐতিহ্যের হাত ধরে' },
+//   description: { type: String, default: '' },
+//   button: { type: buttonSchema, default: () => ({}) },
+//   cards: { type: [craftCardSchema], default: [] },
+// });
+
+// // ============================================================
+// // ARTISAN — single image + quote
+// // ============================================================
+
+// const artisanSchema = new mongoose.Schema({
+//   sectionName: { type: String, default: 'Artisan' },
+//   image: { type: String, default: '/images/about/family.jpg' },
+//   imageAlt: { type: String, default: 'Our artisan team' },
+
+//   badge: { type: String, default: 'আমাদের কারিগর' },
+//   title: { type: String, default: 'কারিগরের হাতে' },
+//   highlightedText: { type: String, default: 'আমাদের গল্প' },
+//   description: { type: String, default: '' },
+
+//   quote: { type: String, default: '' },
+//   quoteAuthor: { type: String, default: '' },
+//   button: { type: buttonSchema, default: () => ({}) },
+// });
+
+// // ============================================================
+// // GALLERY — unlimited images
+// // ============================================================
+
+// const gallerySchema = new mongoose.Schema({
+//   sectionName: { type: String, default: 'Gallery' },
+//   badge: { type: String, default: 'মুহূর্তগুলো' },
+//   title: { type: String, default: 'আমাদের কাজের কিছু গল্প' },
+//   description: { type: String, default: '' },
+//   images: { type: [galleryImageSchema], default: [] },
+// });
+
+// // ============================================================
+// // CTA — single background image
 // // ============================================================
 
 // const ctaSchema = new mongoose.Schema({
-//   backgroundImage: {
-//     type: String,
-//     default: '/images/cta-bg.jpg'
-//   },
-//   title: {
-//     type: String,
-//     default: "We're Here to Help"
-//   },
-//   description: {
-//     type: String,
-//     default: 'Our beauty experts are ready to assist you with any questions about products or orders.'
-//   },
-//   buttonText: {
-//     type: String,
-//     default: 'Shop Now'
-//   },
-//   buttonLink: {
-//     type: String,
-//     default: '/products'
-//   },
-//   secondaryButtonText: {
-//     type: String,
-//     default: 'Contact Us'
-//   },
-//   secondaryButtonLink: {
-//     type: String,
-//     default: '/contact'
-//   }
+//   sectionName: { type: String, default: 'Final CTA' },
+//   backgroundImage: { type: String, default: '/images/about/cta.jpg' },
+//   title: { type: String, default: 'ঐতিহ্যের গল্প বাঁচুক' },
+//   description: { type: String, default: '' },
+//   primaryButton: { type: buttonSchema, default: () => ({}) },
 // });
 
 // // ============================================================
-// // MAIN ABOUT SCHEMA
+// // MAIN
 // // ============================================================
 
 // const aboutSchema = new mongoose.Schema({
-//   hero: {
-//     type: heroSchema,
-//     default: () => ({})
-//   },
-//   stats: {
-//     type: statsSchema,
-//     default: () => ({})
-//   },
-//   story: {
-//     type: storySchema,
-//     default: () => ({})
-//   },
-//   whyChooseUs: {
-//     type: whyChooseUsSchema,
-//     default: () => ({})
-//   },
-//   curatedForYou: {
-//     type: curatedForYouSchema,
-//     default: () => ({})
-//   },
-//   cta: {
-//     type: ctaSchema,
-//     default: () => ({})
-//   },
-//   isActive: {
-//     type: Boolean,
-//     default: true
-//   },
-//   updatedBy: {
-//     type: mongoose.Schema.Types.ObjectId,
-//     ref: 'User'
-//   }
-// }, {
-//   timestamps: true
-// });
+//   hero:          { type: heroSchema,          default: () => ({}) },
+//   brandStory:    { type: brandStorySchema,    default: () => ({}) },
+//   journey:       { type: journeySchema,       default: () => ({}) },
+//   craftsmanship: { type: craftsmanshipSchema, default: () => ({}) },
+//   artisan:       { type: artisanSchema,       default: () => ({}) },
+//   gallery:       { type: gallerySchema,       default: () => ({}) },
+//   cta:           { type: ctaSchema,           default: () => ({}) },
+
+//   isActive:  { type: Boolean, default: true },
+//   updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+// }, { timestamps: true });
 
 // aboutSchema.index({ isActive: 1 });
 // aboutSchema.index({ updatedAt: -1 });
 
 // module.exports = mongoose.model('About', aboutSchema);
 
+
+
+// models/About.js
 const mongoose = require('mongoose');
 
 // ============================================================
@@ -319,145 +186,178 @@ const buttonSchema = new mongoose.Schema({
   text: { type: String, default: '' },
   link: { type: String, default: '' },
   isActive: { type: Boolean, default: true },
-});
-
-const galleryImageSchema = new mongoose.Schema({
-  url: { type: String, default: '' },
-  alt: { type: String, default: '' },
-  displayOrder: { type: Number, default: 0 },
-  isActive: { type: Boolean, default: true },
-});
+}, { _id: false });
 
 // ============================================================
-// HERO — single image
+// HERO — two images + text + button
 // ============================================================
 
 const heroSchema = new mongoose.Schema({
   sectionName: { type: String, default: 'Hero' },
-  image: { type: String, default: '/images/about1.jpg' },
-  imageAlt: { type: String, default: 'Handcrafted traditional work' },
 
-  badge: { type: String, default: 'আমাদের গল্প' },
-  title: { type: String, default: 'ঐতিহ্যের ছোঁয়ায়' },
-  highlightedText: { type: String, default: 'হাতের ভালোবাসা' },
+  leftImage:    { type: String, default: '/images/hero_teddy_left.png' },
+  leftImageAlt: { type: String, default: 'Teddy bear holding a colorful gift box' },
+
+  rightImage:    { type: String, default: '/images/hero_robot_right.png' },
+  rightImageAlt: { type: String, default: 'Friendly toy robot playing with toys' },
+
+  badge:           { type: String, default: '✨ Welcome to Our Toy World' },
+  title:           { type: String, default: 'Welcome to the Wonderful World of' },
+  highlightedText: { type: String, default: 'Toy Mart!' },
+  description:     { type: String, default: 'Where little imaginations grow and big adventures begin.' },
+
+  primaryButton: { type: buttonSchema, default: () => ({ text: 'Explore Our Toys', link: '/products', isActive: true }) },
+}, { _id: false });
+
+// ============================================================
+// OUR STORY — left image + up to 4 cards
+// ============================================================
+
+const storyCardSchema = new mongoose.Schema({
+  title:       { type: String, default: '' },
   description: { type: String, default: '' },
+  displayOrder:{ type: Number, default: 0 },
+  isActive:    { type: Boolean, default: true },
+}, { _id: false });
 
-  primaryButton: { type: buttonSchema, default: () => ({}) },
-});
+const ourStorySchema = new mongoose.Schema({
+  sectionName: { type: String, default: 'Our Story' },
+
+  title:           { type: String, default: 'Every Great Adventure Starts With a' },
+  highlightedText: { type: String, default: 'Little Imagination.' },
+  description:     { type: String, default: '' },
+
+  leftImage:    { type: String, default: '/images/story_magic_box.jpg' },
+  leftImageAlt: { type: String, default: 'A child opening a magical glowing toy box' },
+  imageCaption: { type: String, default: 'Inside the Magical Toy Box' },
+
+  cards: { type: [storyCardSchema], default: [] },
+}, { _id: false });
 
 // ============================================================
-// BRAND STORY — UP TO 4 IMAGES + features
+// MISSION & VISION — 2 cards
 // ============================================================
 
-const storyFeatureSchema = new mongoose.Schema({
-  icon: { type: String, default: 'FaLeaf' },
-  title: { type: String, default: '' },
+const mvCardSchema = new mongoose.Schema({
+  badge:       { type: String, default: '' },
+  title:       { type: String, default: '' },
   description: { type: String, default: '' },
-  isActive: { type: Boolean, default: true },
-});
+  image:       { type: String, default: '' },
+  imageAlt:    { type: String, default: '' },
+  isActive:    { type: Boolean, default: true },
+}, { _id: false });
 
-const brandStorySchema = new mongoose.Schema({
-  sectionName: { type: String, default: 'Brand Story' },
+const missionVisionSchema = new mongoose.Schema({
+  sectionName: { type: String, default: 'Mission & Vision' },
 
-  // ⬇ up to 4 images
-  images: { type: [galleryImageSchema], default: [] },
+  badge:           { type: String, default: '🌟 Big Dreams, Little Hands' },
+  title:           { type: String, default: 'More Than Just Toys, We Create' },
+  highlightedText: { type: String, default: 'Little Moments of Joy.' },
 
-  imageCaption: { type: String, default: 'আমাদের নিজস্ব কারখানা' },
+  mission: { type: mvCardSchema, default: () => ({}) },
+  vision:  { type: mvCardSchema, default: () => ({}) },
+}, { _id: false });
 
-  badge: { type: String, default: 'আমাদের সম্পর্কে' },
-  title: { type: String, default: 'বিস্তৃত ঐতিহ্য,' },
-  highlightedText: { type: String, default: 'স্বপ্নে নতুন প্রজন্ম' },
+// ============================================================
+// WHY PARENTS LOVE US — up to 6 cards
+// ============================================================
+
+const whyParentCardSchema = new mongoose.Schema({
+  emoji:       { type: String, default: '' },
+  title:       { type: String, default: '' },
   description: { type: String, default: '' },
+  displayOrder:{ type: Number, default: 0 },
+  isActive:    { type: Boolean, default: true },
+}, { _id: false });
 
-  features: { type: [storyFeatureSchema], default: [] },
-});
+const whyParentsSchema = new mongoose.Schema({
+  sectionName: { type: String, default: 'Why Parents Love Us' },
+
+  badge:           { type: String, default: '💚 Trusted by Families' },
+  title:           { type: String, default: 'Little Reasons to Love' },
+  highlightedText: { type: String, default: 'Toy Mart!' },
+
+  cards: { type: [whyParentCardSchema], default: [] },
+}, { _id: false });
 
 // ============================================================
-// JOURNEY — timeline items
+// TOY UNIVERSE — header text only (categories are dynamic)
 // ============================================================
 
-const journeyItemSchema = new mongoose.Schema({
-  year: { type: String, default: '' },
-  title: { type: String, default: '' },
-  text: { type: String, default: '' },
-  image: { type: String, default: '' },
+const toyUniverseSchema = new mongoose.Schema({
+  sectionName: { type: String, default: 'Toy Universe' },
+
+  badge:           { type: String, default: '🌈 Explore Our Toy Universe' },
+  title:           { type: String, default: 'A Little Something for' },
+  highlightedText: { type: String, default: 'Every Little Mind!' },
+  rowHeader:       { type: String, default: 'Browse Top Categories' },
+}, { _id: false });
+
+// ============================================================
+// OUR PROMISE — right image + list items
+// ============================================================
+
+const promiseItemSchema = new mongoose.Schema({
+  emoji:       { type: String, default: '' },
+  text:        { type: String, default: '' },
+  displayOrder:{ type: Number, default: 0 },
+  isActive:    { type: Boolean, default: true },
+}, { _id: false });
+
+const ourPromiseSchema = new mongoose.Schema({
+  sectionName: { type: String, default: 'Our Promise' },
+
+  badge:           { type: String, default: '✅ Our Promise' },
+  title:           { type: String, default: 'Every Toy Carries a' },
+  highlightedText: { type: String, default: 'Little Happiness.' },
+  description:     { type: String, default: 'When a Toy Mart box arrives on your doorstep, we want the excitement to start before the tape is even peeled. Here is our promise to every family:' },
+
+  rightImage:    { type: String, default: '/images/promise_gift_box.jpg' },
+  rightImageAlt: { type: String, default: 'Gift box opening with toys and confetti' },
+
+  items: { type: [promiseItemSchema], default: [] },
+}, { _id: false });
+
+// ============================================================
+// HAPPY COMMUNITY — stat cards
+// ============================================================
+
+const communityCardSchema = new mongoose.Schema({
+  emoji:        { type: String, default: '' },
+  count:        { type: String, default: '' },
+  suffix:       { type: String, default: '+' },
+  label:        { type: String, default: '' },
   displayOrder: { type: Number, default: 0 },
-  isActive: { type: Boolean, default: true },
-});
+  isActive:     { type: Boolean, default: true },
+}, { _id: false });
 
-const journeySchema = new mongoose.Schema({
-  sectionName: { type: String, default: 'Journey' },
-  badge: { type: String, default: 'আমাদের যাত্রা' },
-  title: { type: String, default: 'শুরু থেকে' },
-  highlightedText: { type: String, default: 'আজ পর্যন্ত' },
-  description: { type: String, default: '' },
-  items: { type: [journeyItemSchema], default: [] },
-});
+const communitySchema = new mongoose.Schema({
+  sectionName: { type: String, default: 'Happy Community' },
 
-// ============================================================
-// CRAFTSMANSHIP — cards
-// ============================================================
+  badge:           { type: String, default: '👨‍👩‍👧 Our Happy Community' },
+  title:           { type: String, default: 'Little Toys,' },
+  highlightedText: { type: String, default: 'Big Smiles!' },
 
-const craftCardSchema = new mongoose.Schema({
-  title: { type: String, default: '' },
-  subtitle: { type: String, default: '' },
-  image: { type: String, default: '' },
-  displayOrder: { type: Number, default: 0 },
-  isActive: { type: Boolean, default: true },
-});
-
-const craftsmanshipSchema = new mongoose.Schema({
-  sectionName: { type: String, default: 'Craftsmanship' },
-  badge: { type: String, default: 'আমাদের কারুশিল্প' },
-  title: { type: String, default: 'যত্নে তৈরি,' },
-  highlightedText: { type: String, default: 'ঐতিহ্যের হাত ধরে' },
-  description: { type: String, default: '' },
-  button: { type: buttonSchema, default: () => ({}) },
-  cards: { type: [craftCardSchema], default: [] },
-});
+  cards: { type: [communityCardSchema], default: [] },
+}, { _id: false });
 
 // ============================================================
-// ARTISAN — single image + quote
+// FINAL CTA — right image + button
 // ============================================================
 
-const artisanSchema = new mongoose.Schema({
-  sectionName: { type: String, default: 'Artisan' },
-  image: { type: String, default: '/images/about/family.jpg' },
-  imageAlt: { type: String, default: 'Our artisan team' },
-
-  badge: { type: String, default: 'আমাদের কারিগর' },
-  title: { type: String, default: 'কারিগরের হাতে' },
-  highlightedText: { type: String, default: 'আমাদের গল্প' },
-  description: { type: String, default: '' },
-
-  quote: { type: String, default: '' },
-  quoteAuthor: { type: String, default: '' },
-  button: { type: buttonSchema, default: () => ({}) },
-});
-
-// ============================================================
-// GALLERY — unlimited images
-// ============================================================
-
-const gallerySchema = new mongoose.Schema({
-  sectionName: { type: String, default: 'Gallery' },
-  badge: { type: String, default: 'মুহূর্তগুলো' },
-  title: { type: String, default: 'আমাদের কাজের কিছু গল্প' },
-  description: { type: String, default: '' },
-  images: { type: [galleryImageSchema], default: [] },
-});
-
-// ============================================================
-// CTA — single background image
-// ============================================================
-
-const ctaSchema = new mongoose.Schema({
+const finalCtaSchema = new mongoose.Schema({
   sectionName: { type: String, default: 'Final CTA' },
-  backgroundImage: { type: String, default: '/images/about/cta.jpg' },
-  title: { type: String, default: 'ঐতিহ্যের গল্প বাঁচুক' },
-  description: { type: String, default: '' },
-  primaryButton: { type: buttonSchema, default: () => ({}) },
-});
+
+  badge:           { type: String, default: '🎉 Let the Fun Begin!' },
+  title:           { type: String, default: 'Little Toys. Big Adventures.' },
+  highlightedText: { type: String, default: 'Endless Smiles!' },
+  description:     { type: String, default: 'Discover toys that inspire imagination, creativity, and endless happiness. Your next little adventure starts here!' },
+
+  rightImage:    { type: String, default: '/images/cta_mascot_waving.png' },
+  rightImageAlt: { type: String, default: 'Toy Mart mascot waving' },
+
+  primaryButton: { type: buttonSchema, default: () => ({ text: 'Shop Now', link: '/products', isActive: true }) },
+}, { _id: false });
 
 // ============================================================
 // MAIN
@@ -465,12 +365,13 @@ const ctaSchema = new mongoose.Schema({
 
 const aboutSchema = new mongoose.Schema({
   hero:          { type: heroSchema,          default: () => ({}) },
-  brandStory:    { type: brandStorySchema,    default: () => ({}) },
-  journey:       { type: journeySchema,       default: () => ({}) },
-  craftsmanship: { type: craftsmanshipSchema, default: () => ({}) },
-  artisan:       { type: artisanSchema,       default: () => ({}) },
-  gallery:       { type: gallerySchema,       default: () => ({}) },
-  cta:           { type: ctaSchema,           default: () => ({}) },
+  ourStory:      { type: ourStorySchema,      default: () => ({}) },
+  missionVision: { type: missionVisionSchema, default: () => ({}) },
+  whyParents:    { type: whyParentsSchema,    default: () => ({}) },
+  toyUniverse:   { type: toyUniverseSchema,   default: () => ({}) },
+  ourPromise:    { type: ourPromiseSchema,    default: () => ({}) },
+  community:     { type: communitySchema,     default: () => ({}) },
+  finalCta:      { type: finalCtaSchema,      default: () => ({}) },
 
   isActive:  { type: Boolean, default: true },
   updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },

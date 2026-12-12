@@ -1,333 +1,158 @@
 
-// // backend/src/models/Contact.js
+
 // const mongoose = require('mongoose');
 
-// // Stats Schema
-// const statItemSchema = new mongoose.Schema({
-//   icon: {
-//     type: String,
-//     enum: ['FaUsers', 'FaStar', 'FaAward', 'FaClock', 'FaBolt', 'FaShieldAlt', 'FaTruck', 'FaHeadset', 'FaHeart', 'FaGem'],
-//     default: 'FaUsers'
-//   },
-//   value: {
-//     type: String,
-//     required: true,
-//     trim: true
-//   },
-//   label: {
-//     type: String,
-//     required: true,
-//     trim: true
-//   },
-//   isActive: {
-//     type: Boolean,
-//     default: true
-//   },
-//   displayOrder: {
-//     type: Number,
-//     default: 0
-//   }
-// });
+// // ============================================================
+// // SUB SCHEMAS
+// // ============================================================
 
-// // Quick Contact Schema
 // const quickContactSchema = new mongoose.Schema({
 //   icon: {
 //     type: String,
 //     enum: ['FaWhatsapp', 'FaPhone', 'FaEnvelope', 'FaMapMarkerAlt', 'FaClock'],
-//     default: 'FaPhone'
+//     default: 'FaPhone',
 //   },
-//   label: {
-//     type: String,
-//     required: true,
-//     trim: true
-//   },
-//   value: {
-//     type: String,
-//     required: true,
-//     trim: true
-//   },
-//   link: {
-//     type: String,
-//     required: true,
-//     trim: true
-//   },
-//   color: {
-//     type: String,
-//     default: 'bg-[#06B6D4]'
-//   },
-//   isActive: {
-//     type: Boolean,
-//     default: true
-//   },
-//   displayOrder: {
-//     type: Number,
-//     default: 0
-//   }
+//   label: { type: String, required: true, trim: true },
+//   value: { type: String, required: true, trim: true },
+//   link:  { type: String, required: true, trim: true },
+//   description: { type: String, default: '' },
+//   isActive: { type: Boolean, default: true },
+//   displayOrder: { type: Number, default: 0 },
 // });
 
-// // Social Link Schema
 // const socialLinkSchema = new mongoose.Schema({
 //   platform: {
 //     type: String,
-//     enum: ['facebook', 'instagram', 'x', 'linkedin', 'youtube', 'tiktok', 'pinterest', 'snapchat', 'telegram', 'threads', 'github', 'viber', 'messenger'],
-//     required: true
-//   },
-//   url: {
-//     type: String,
+//     enum: [
+//       'facebook','instagram','x','linkedin','youtube','tiktok',
+//       'pinterest','snapchat','telegram','threads','github','viber','messenger',
+//     ],
 //     required: true,
-//     trim: true
 //   },
+//   url:  { type: String, required: true, trim: true },
 //   icon: {
 //     type: String,
-//     enum: ['FaFacebookF', 'FaInstagram', 'FaTwitter', 'FaLinkedinIn', 'FaYoutube', 'FaTiktok', 'FaPinterest', 'FaSnapchat', 'FaTelegram', 'FaGithub', 'FaViber', 'FaFacebookMessenger'],
-//     default: 'FaFacebookF'
+//     enum: [
+//       'FaFacebookF','FaInstagram','FaTwitter','FaLinkedinIn','FaYoutube',
+//       'FaTiktok','FaPinterest','FaSnapchat','FaTelegram','FaGithub',
+//       'FaViber','FaFacebookMessenger',
+//     ],
+//     default: 'FaFacebookF',
 //   },
-//   color: {
-//     type: String,
-//     default: 'hover:bg-[#1877F2]'
-//   },
-//   isActive: {
-//     type: Boolean,
-//     default: true
-//   },
-//   displayOrder: {
-//     type: Number,
-//     default: 0
-//   }
+//   color: { type: String, default: 'hover:bg-[#1877F2]' },
+//   isActive: { type: Boolean, default: true },
+//   displayOrder: { type: Number, default: 0 },
 // });
 
-// // FAQ Item Schema
-// const faqItemSchema = new mongoose.Schema({
-//   question: {
-//     type: String,
-//     required: true,
-//     trim: true
-//   },
-//   answer: {
-//     type: String,
-//     required: true,
-//     trim: true
-//   },
-//   isActive: {
-//     type: Boolean,
-//     default: true
-//   },
-//   displayOrder: {
-//     type: Number,
-//     default: 0
-//   }
-// });
-
-// // Feature Schema (for leftSide/rightSide)
 // const featureSchema = new mongoose.Schema({
 //   icon: {
 //     type: String,
 //     enum: ['CheckCircle', 'Shield', 'Truck', 'Headphones', 'Clock', 'Star'],
-//     default: 'CheckCircle'
+//     default: 'CheckCircle',
 //   },
-//   title: {
-//     type: String,
-//     required: true,
-//     trim: true
-//   },
-//   description: {
-//     type: String,
-//     required: true,
-//     trim: true
-//   }
+//   title:       { type: String, required: true, trim: true },
+//   description: { type: String, required: true, trim: true },
 // });
 
-// // Main Contact Schema
-// const contactSchema = new mongoose.Schema({
-//   // Hero Section
-//   hero: {
-//     bgImage: {
-//       type: String,
-//       default: '/images/bg10.jpg'
-//     },
-//     badge: {
-//       type: String,
-//       default: 'Get in Touch'
-//     },
-//     title: {
-//       type: String,
-//       default: "We'd Love to"
-//     },
-//     highlightText: {
-//       type: String,
-//       default: 'Hear From You'
-//     },
-//     description: {
-//       type: String,
-//       default: 'Have questions about products, orders, or anything else? We\'re here to help and respond within 24 hours.'
-//     }
+// const statItemSchema = new mongoose.Schema({
+//   icon: {
+//     type: String,
+//     enum: ['FaUsers','FaStar','FaAward','FaClock','FaBolt','FaShieldAlt','FaTruck','FaHeadset','FaHeart','FaGem'],
+//     default: 'FaUsers',
 //   },
-
-//   // Stats Section
-//   stats: [statItemSchema],
-
-//   // Quick Contact Section
-//   quickContacts: [quickContactSchema],
-
-//   // Right Side Content
-//   rightSide: {
-//     badge: {
-//       type: String,
-//       default: 'Contact Us'
-//     },
-//     title: {
-//       type: String,
-//       default: "Let's Connect"
-//     },
-//     subtitle: {
-//       type: String,
-//       default: '& Make Beauty Happen'
-//     },
-//     description: {
-//       type: String,
-//       default: 'Whether you have questions about a product, need assistance with an order, or just want some beauty advice - our team is ready to help you.'
-//     },
-//     quickContactTitle: {
-//       type: String,
-//       default: 'Quick Contact'
-//     },
-//     socialTitle: {
-//       type: String,
-//       default: 'Follow Us'
-//     },
-//     features: [featureSchema]
-//   },
-
-//   // Left Side Content (alias for rightSide)
-//   leftSide: {
-//     badge: {
-//       type: String,
-//       default: 'Contact Us'
-//     },
-//     title: {
-//       type: String,
-//       default: "Let's Connect"
-//     },
-//     subtitle: {
-//       type: String,
-//       default: '& Make Beauty Happen'
-//     },
-//     description: {
-//       type: String,
-//       default: 'Whether you have questions about a product, need assistance with an order, or just want some beauty advice - our team is ready to help you.'
-//     },
-//     quickContactTitle: {
-//       type: String,
-//       default: 'Quick Contact'
-//     },
-//     socialTitle: {
-//       type: String,
-//       default: 'Follow Us'
-//     },
-//     features: [featureSchema]
-//   },
-
-//   // Social Links
-//   socialLinks: [socialLinkSchema],
-
-//   // FAQ Section
-//   faq: {
-//     badge: {
-//       type: String,
-//       default: 'FAQ'
-//     },
-//     title: {
-//       type: String,
-//       default: 'Frequently Asked Questions'
-//     },
-//     description: {
-//       type: String,
-//       default: 'Find quick answers to common questions about our products and services.'
-//     },
-//     items: [faqItemSchema]
-//   },
-
-//   // Map Section
-//   map: {
-//     title: {
-//       type: String,
-//       default: 'Find Us'
-//     },
-//     embedCode: {
-//       type: String,
-//       default: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3649.5029279808477!2d90.3686038739732!3d23.83626858547701!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755c14a38f924d3%3A0x39a8c038652ae720!2sHouse%20470%2C%20R9PC%2BHGM%2C%206%20Avenue%206%2C%20Dhaka!5e0!3m2!1sen!2sbd!4v1781765267904!5m2!1sen!2sbd'
-//     }
-//   },
-
-//   // CTA Section
-//   cta: {
-//     bgImage: {
-//       type: String,
-//       default: '/images/pattern.png'
-//     },
-//     badge: {
-//       type: String,
-//       default: 'Still Have Questions?'
-//     },
-//     title: {
-//       type: String,
-//       default: "We're Here to Help"
-//     },
-//     description: {
-//       type: String,
-//       default: 'Our beauty experts are ready to assist you with any questions about products or orders.'
-//     },
-//     buttonText: {
-//       type: String,
-//       default: 'Call Now'
-//     },
-//     buttonLink: {
-//       type: String,
-//       default: 'tel:+8801871733305'
-//     },
-//     secondaryButtonText: {
-//       type: String,
-//       default: 'Browse Products'
-//     },
-//     secondaryButtonLink: {
-//       type: String,
-//       default: '/products'
-//     }
-//   },
-
-//   // Form Settings
-//   form: {
-//     title: {
-//       type: String,
-//       default: 'Send Us a Message'
-//     },
-//     description: {
-//       type: String,
-//       default: "Fill in the form and we'll get back to you within 24 hours"
-//     },
-//     successMessage: {
-//       type: String,
-//       default: "Thank you! We'll get back to you within 24 hours."
-//     }
-//   },
-
-//   isActive: {
-//     type: Boolean,
-//     default: true
-//   },
-//   updatedBy: {
-//     type: mongoose.Schema.Types.ObjectId,
-//     ref: 'User'
-//   }
-// }, {
-//   timestamps: true
+//   value: { type: String, required: true, trim: true },
+//   label: { type: String, required: true, trim: true },
+//   isActive: { type: Boolean, default: true },
+//   displayOrder: { type: Number, default: 0 },
 // });
 
-// // Indexes
+// // ============================================================
+// // MAIN
+// // ============================================================
+
+// const contactSchema = new mongoose.Schema(
+//   {
+//     // Hero
+//     hero: {
+//       bgImage:       { type: String, default: '/images/contact-hero.jpg' },
+//       badge:         { type: String, default: 'Get In Touch' },
+//       title:         { type: String, default: "We'd Love to" },
+//       highlightText: { type: String, default: 'Hear From You' },
+//       description: {
+//         type: String,
+//         default:
+//           "Have questions about our handcrafted clothing, orders, or anything else? We're here to help and respond within 24 hours.",
+//       },
+//     },
+
+//     // Quick Contact Cards
+//     quickContacts: [quickContactSchema],
+
+//     // Left / Right side (we'll keep "leftSide" as the canonical one)
+//     leftSide: {
+//       badge:  { type: String, default: "Nishita's Collection" },
+//       title:  { type: String, default: "Let's Connect" },
+//       subtitle: { type: String, default: '& Craft Something Beautiful' },
+//       description: {
+//         type: String,
+//         default:
+//           'Whether you have questions about a product, need assistance with an order, or just want some styling advice — our team is ready to help.',
+//       },
+//       quickContactTitle: { type: String, default: 'Quick Contact' },
+//       socialTitle:       { type: String, default: 'Follow Us' },
+//       features: [featureSchema],
+//     },
+
+//     // Social
+//     socialLinks: [socialLinkSchema],
+
+//     // Map
+//     map: {
+//       title: { type: String, default: 'Find Us' },
+//       embedCode: {
+//         type: String,
+//         default:
+//           'https://www.google.com/maps?q=Motijheel,Dhaka&output=embed',
+//       },
+//     },
+
+//     // CTA — includes background image
+//     cta: {
+//       bgImage: {
+//         type: String,
+//         default: '/images/cta-bg.jpg',
+//       },
+//       badge:       { type: String, default: 'Still Have Questions?' },
+//       title:       { type: String, default: "We're Here to Help" },
+//       description: {
+//         type: String,
+//         default:
+//           'Our team is ready to assist you with anything — from sizing to styling.',
+//       },
+//       buttonText:            { type: String, default: 'Call Now' },
+//       buttonLink:            { type: String, default: 'tel:+8801XXXXXXXXX' },
+//       secondaryButtonText:   { type: String, default: 'Browse Collection' },
+//       secondaryButtonLink:   { type: String, default: '/products' },
+//     },
+
+//     // Form copy
+//     form: {
+//       title:          { type: String, default: "We'd Love to Hear From You" },
+//       description:    { type: String, default: "Fill in the form and we'll get back to you within 24 hours" },
+//       successMessage: { type: String, default: "Thank you! We'll get back to you within 24 hours." },
+//     },
+
+//     isActive:  { type: Boolean, default: true },
+//     updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+//   },
+//   { timestamps: true },
+// );
+
 // contactSchema.index({ isActive: 1 });
 // contactSchema.index({ updatedAt: -1 });
 
 // module.exports = mongoose.model('Contact', contactSchema);
+
 
 
 const mongoose = require('mongoose');
@@ -342,12 +167,12 @@ const quickContactSchema = new mongoose.Schema({
     enum: ['FaWhatsapp', 'FaPhone', 'FaEnvelope', 'FaMapMarkerAlt', 'FaClock'],
     default: 'FaPhone',
   },
-  label: { type: String, required: true, trim: true },
-  value: { type: String, required: true, trim: true },
-  link:  { type: String, required: true, trim: true },
+  label:       { type: String, required: true, trim: true },
+  value:       { type: String, required: true, trim: true },
+  link:        { type: String, required: true, trim: true },
   description: { type: String, default: '' },
-  isActive: { type: Boolean, default: true },
-  displayOrder: { type: Number, default: 0 },
+  isActive:    { type: Boolean, default: true },
+  displayOrder:{ type: Number,  default: 0 },
 });
 
 const socialLinkSchema = new mongoose.Schema({
@@ -359,7 +184,7 @@ const socialLinkSchema = new mongoose.Schema({
     ],
     required: true,
   },
-  url:  { type: String, required: true, trim: true },
+  url: { type: String, required: true, trim: true },
   icon: {
     type: String,
     enum: [
@@ -369,9 +194,9 @@ const socialLinkSchema = new mongoose.Schema({
     ],
     default: 'FaFacebookF',
   },
-  color: { type: String, default: 'hover:bg-[#1877F2]' },
-  isActive: { type: Boolean, default: true },
-  displayOrder: { type: Number, default: 0 },
+  color:        { type: String, default: 'hover:bg-[#1877F2]' },
+  isActive:     { type: Boolean, default: true },
+  displayOrder: { type: Number,  default: 0 },
 });
 
 const featureSchema = new mongoose.Schema({
@@ -390,53 +215,104 @@ const statItemSchema = new mongoose.Schema({
     enum: ['FaUsers','FaStar','FaAward','FaClock','FaBolt','FaShieldAlt','FaTruck','FaHeadset','FaHeart','FaGem'],
     default: 'FaUsers',
   },
-  value: { type: String, required: true, trim: true },
-  label: { type: String, required: true, trim: true },
-  isActive: { type: Boolean, default: true },
-  displayOrder: { type: Number, default: 0 },
+  value:        { type: String, required: true, trim: true },
+  label:        { type: String, required: true, trim: true },
+  isActive:     { type: Boolean, default: true },
+  displayOrder: { type: Number,  default: 0 },
 });
 
 // ============================================================
-// MAIN
+// NEW: FAQ sub-schema
 // ============================================================
+const faqSchema = new mongoose.Schema({
+  icon: {
+    type: String,
+    enum: [
+      'FaTruck','FaBoxOpen','FaCreditCard','FaUndoAlt',
+      'FaShieldAlt','FaBoxes','FaQuestionCircle',
+    ],
+    default: 'FaQuestionCircle',
+  },
+  color: {
+    // matches frontend accent tokens
+    type: String,
+    enum: ['peach','mint','sunny'],
+    default: 'peach',
+  },
+  q: { type: String, required: true, trim: true },
+  a: { type: String, required: true, trim: true },
+});
 
+// ============================================================
+// MAIN SCHEMA
+// ============================================================
 const contactSchema = new mongoose.Schema(
   {
-    // Hero
+    // --------------------------------------------------------
+    // HERO — new frontend uses right-side image (no bg image)
+    // --------------------------------------------------------
     hero: {
-      bgImage:       { type: String, default: '/images/contact-hero.jpg' },
-      badge:         { type: String, default: 'Get In Touch' },
-      title:         { type: String, default: "We'd Love to" },
-      highlightText: { type: String, default: 'Hear From You' },
+      // Keep bgImage for backward compat (not used by new frontend)
+      bgImage:       { type: String, default: '' },
+      // NEW: right-side image (teddy / illustration)
+      rightImage:    { type: String, default: '/images/contact-hero.jpg' },
+
+      badge:         { type: String, default: "We're here to help!" },
+      title:         { type: String, default: "Let's Talk," },
+      highlightText: { type: String, default: "Let's Play!" },
       description: {
         type: String,
         default:
-          "Have questions about our handcrafted clothing, orders, or anything else? We're here to help and respond within 24 hours.",
+          "Have a question about your little one's favorite toy? Need help with an order? We're always just a message away!",
       },
+
+      // Hero buttons
+      primaryButtonText:   { type: String, default: 'Contact Us' },
+      primaryButtonLink:   { type: String, default: '#contact-form' },
+      secondaryButtonText: { type: String, default: 'Explore Toys' },
+      secondaryButtonLink: { type: String, default: '/products' },
+
+      // Hero trust chips
+      trustBadge1: { type: String, default: 'Parent-Trusted' },
+      trustBadge2: { type: String, default: 'Bangladesh-Wide Delivery' },
     },
 
-    // Quick Contact Cards
+    // --------------------------------------------------------
+    // CONTACT INFO — right-side cards on form section
+    // --------------------------------------------------------
+    contactInfo: {
+      address: {
+        type: String,
+        default: 'Mirpur DOHS, Dhaka, Bangladesh',
+      },
+      phone:  { type: String, default: '01747-708644' },
+      email:  { type: String, default: 'support@toymart.com' },
+      hours:  { type: String, default: 'Always Open • 24/7 Online Ordering' },
+    },
+
+    // --------------------------------------------------------
+    // LEGACY (kept for backward-compat)
+    // --------------------------------------------------------
     quickContacts: [quickContactSchema],
 
-    // Left / Right side (we'll keep "leftSide" as the canonical one)
     leftSide: {
-      badge:  { type: String, default: "Nishita's Collection" },
-      title:  { type: String, default: "Let's Connect" },
-      subtitle: { type: String, default: '& Craft Something Beautiful' },
-      description: {
-        type: String,
-        default:
-          'Whether you have questions about a product, need assistance with an order, or just want some styling advice — our team is ready to help.',
-      },
+      badge:  { type: String, default: '' },
+      title:  { type: String, default: '' },
+      subtitle: { type: String, default: '' },
+      description: { type: String, default: '' },
       quickContactTitle: { type: String, default: 'Quick Contact' },
       socialTitle:       { type: String, default: 'Follow Us' },
       features: [featureSchema],
     },
 
-    // Social
+    // --------------------------------------------------------
+    // SOCIAL
+    // --------------------------------------------------------
     socialLinks: [socialLinkSchema],
 
-    // Map
+    // --------------------------------------------------------
+    // MAP
+    // --------------------------------------------------------
     map: {
       title: { type: String, default: 'Find Us' },
       embedCode: {
@@ -446,36 +322,72 @@ const contactSchema = new mongoose.Schema(
       },
     },
 
-    // CTA — includes background image
+    // --------------------------------------------------------
+    // NEW: FAQs (unlimited)
+    // --------------------------------------------------------
+    faqs: {
+      type: [faqSchema],
+      default: [
+        {
+          icon: 'FaTruck',
+          color: 'peach',
+          q: 'How long does delivery take?',
+          a: 'Inside Dhaka, most orders are delivered within 24 to 48 hours. Nationwide deliveries across Bangladesh typically arrive in 3 to 5 business days.',
+        },
+        {
+          icon: 'FaBoxOpen',
+          color: 'mint',
+          q: 'How can I track my order?',
+          a: 'Once your toy parcel ships, we send an SMS and email with your Order ID and live courier tracking link. You can also message us above with your Order ID.',
+        },
+        {
+          icon: 'FaCreditCard',
+          color: 'sunny',
+          q: 'What payment methods do you accept?',
+          a: 'We accept Cash on Delivery (COD), bKash, Nagad, Rocket, and Visa/Mastercard debit or credit cards through our secure checkout.',
+        },
+      ],
+    },
+
+    // --------------------------------------------------------
+    // CTA — updated field names + no bg image
+    // --------------------------------------------------------
     cta: {
-      bgImage: {
-        type: String,
-        default: '/images/cta-bg.jpg',
-      },
-      badge:       { type: String, default: 'Still Have Questions?' },
-      title:       { type: String, default: "We're Here to Help" },
+      // Keep bgImage for backward compat
+      bgImage: { type: String, default: '' },
+
+      badge:       { type: String, default: "Let's make playtime magical" },
+      title:       { type: String, default: 'Let the Fun Begin!' },
       description: {
         type: String,
         default:
-          'Our team is ready to assist you with anything — from sizing to styling.',
+          'Discover amazing toys, create beautiful memories and bring endless smiles to your little ones — one joyful box at a time.',
       },
-      buttonText:            { type: String, default: 'Call Now' },
-      buttonLink:            { type: String, default: 'tel:+8801XXXXXXXXX' },
-      secondaryButtonText:   { type: String, default: 'Browse Collection' },
-      secondaryButtonLink:   { type: String, default: '/products' },
+
+      // New field names (matching frontend)
+      primaryButtonText:   { type: String, default: 'Explore Our Toys' },
+      primaryButtonLink:   { type: String, default: '/products' },
+      secondaryButtonText: { type: String, default: 'Talk to Us' },
+      secondaryButtonLink: { type: String, default: '#contact-form' },
+
+      // Legacy aliases (still readable in old data)
+      buttonText:          { type: String, default: '' },
+      buttonLink:          { type: String, default: '' },
     },
 
-    // Form copy
+    // --------------------------------------------------------
+    // FORM COPY
+    // --------------------------------------------------------
     form: {
-      title:          { type: String, default: "We'd Love to Hear From You" },
-      description:    { type: String, default: "Fill in the form and we'll get back to you within 24 hours" },
+      title:          { type: String, default: "We'd Love to Hear From You!" },
+      description:    { type: String, default: "Fill in the form and we'll get back to you within 24 hours." },
       successMessage: { type: String, default: "Thank you! We'll get back to you within 24 hours." },
     },
 
     isActive:  { type: Boolean, default: true },
     updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   },
-  { timestamps: true },
+  { timestamps: true, strict: false } // strict:false keeps unknown legacy fields intact
 );
 
 contactSchema.index({ isActive: 1 });
