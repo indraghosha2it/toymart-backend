@@ -107,7 +107,7 @@ router.put('/update/:userId', protect, authorize('super_admin'), async (req, res
   // Reviews
   'manage_reviews', 'manage_review_video',
   // ⭐ NEW — Courses & Coupons
-  'manage_courses', 'coupons',
+  'reward_point_management', 'coupons',
   // User Management
   'create_users', 'manage_users', 'manage_customers', 'role_management',
   // ⭐ NEW — Inventory group
@@ -121,6 +121,7 @@ router.put('/update/:userId', protect, authorize('super_admin'), async (req, res
         .map(key => {
           if (key === 'achievement_management') return 'review_management';
           if (key === 'video_management') return 'sale_banner_management';
+          if (key === 'manage_courses') return 'reward_point_management';
           return key;
         })
         .filter(key => validPageKeys.includes(key));
@@ -246,7 +247,7 @@ router.get('/dashboard-access', protect, async (req, res) => {
   'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management',  // ⭐ NEW
   'pixel_settings', 'custom_code',
   'manage_reviews', 'manage_review_video',
-  'manage_courses', 'coupons',                            // ⭐ NEW
+  'reward_point_management', 'coupons',                    // ⭐ NEW
   'create_users', 'manage_users', 'manage_customers', 'role_management',
   'inventory',                                            // ⭐ NEW
   'returned_items', 'stock_alert', 'restock', 'duplicate_customer', 'platform_sales', 'showroom_pos',  // ⭐ NEW
@@ -312,7 +313,7 @@ router.get('/dashboard-access', protect, async (req, res) => {
     'terms_management', 'privacy_management', 'contact_management', 'about_management',
     'pixel_settings', 'custom_code',
     'manage_reviews', 'manage_review_video',
-    'manage_courses', 'coupons',                           // ⭐ NEW
+    'reward_point_management', 'coupons',                   // ⭐ NEW
     'create_users', 'manage_users', 'manage_customers',
     'inventory',                                           // ⭐ NEW
     'returned_items', 'stock_alert', 'restock', 'duplicate_customer', 'platform_sales', 'showroom_pos',  // ⭐ NEW
@@ -485,7 +486,7 @@ router.get('/page-keys', protect, authorize('super_admin'), async (req, res) => 
     { key: 'manage_reviews', label: 'Manage Reviews', category: 'Reviews' },
     { key: 'manage_review_video', label: 'Manage Review Video', category: 'Reviews' },
     // ⭐ NEW — Courses & Coupons
-    { key: 'manage_courses', label: 'Manage Courses', category: 'Content' },
+    { key: 'reward_point_management', label: 'Manage Reward Point', category: 'Content' },
     { key: 'coupons', label: 'Manage Coupons', category: 'Content' },
     // User Management
     { key: 'create_users', label: 'Create Users', category: 'User Management' },

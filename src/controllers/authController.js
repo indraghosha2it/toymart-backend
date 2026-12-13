@@ -8,6 +8,7 @@ const { generateOTP: generateResetOTP, sendPasswordResetOTP } = require('../util
 const { sendSubscriptionConfirmationEmail, sendUnsubscribeConfirmationEmail } = require('../utils/subscriptionEmailService');
 const { sendWelcomeEmail, sendGoogleWelcomeEmail } = require('../utils/welcomeEmailService');
 const admin = require('../config/firebaseAdmin');
+const { awardRegistrationPoints } = require('../utils/rewardService');
 
 // Generate JWT Token
 const generateToken = (user) => {
@@ -177,7 +178,25 @@ const verifyOTP = async (req, res) => {
     user.otpExpiry = undefined;
     user.profileCompleted = allFieldsFilled;
     
-    await user.save();
+    // await user.save();
+
+    // sendWelcomeEmail(user.email, user.contactPerson, null)
+    //   .catch(err => console.error('Background welcome email failed:', err));
+
+        await user.save();
+
+    // 🎁 Award registration reward points — only customers get them
+    // (the helper itself ignores non-customer roles)
+    try {
+      const rewardResult = await awardRegistrationPoints(user);
+      if (rewardResult.awarded) {
+        console.log(
+          `🎁 Awarded ${rewardResult.points} registration points to ${user.email}`
+        );
+      }
+    } catch (rewardErr) {
+      console.error('Registration reward points error:', rewardErr);
+    }
 
     sendWelcomeEmail(user.email, user.contactPerson, null)
       .catch(err => console.error('Background welcome email failed:', err));
@@ -767,147 +786,7 @@ const resetPassword = async (req, res) => {
   }
 };
 
-// In authController.js - Update googleAuth function
 
-// const googleAuth = async (req, res) => {
-//   try {
-//     const { idToken } = req.body;
-
-//     if (!idToken) {
-//       return res.status(400).json({
-//         success: false,
-//         error: 'ID token is required'
-//       });
-//     }
-
-//     const decodedToken = await admin.auth().verifyIdToken(idToken);
-//     const { email, name, picture, uid, email_verified } = decodedToken;
-
-//     let user = await User.findOne({ email: email.toLowerCase() });
-
-//     if (user) {
-//       // ✅ Update firebaseUid if not set
-//       if (!user.firebaseUid) {
-//         user.firebaseUid = uid;
-//         user.authProvider = 'google';
-//         user.emailVerified = user.emailVerified || email_verified;
-//         await user.save();
-//       }
-      
-//       // ✅ ENSURE Super Admin has permissions
-//       if (user.role === 'super_admin') {
-//         if (!user.permissions || user.permissions.length === 0) {
-//           user.permissions = ['*'];
-//           user.dashboardAccess = [
-//             'analytics', 'users', 'products', 'orders', 'content',
-//             'reviews', 'support', 'settings', 'coupons', 'banners',
-//             'blogs', 'delivery', 'payments', 'roles'
-//           ];
-//           await user.save();
-//         }
-//       }
-//     } else {
-//       // Create new user (regular customer)
-//       const contactPerson = name || email.split('@')[0];
-      
-//       const randomPassword = Math.random().toString(36).slice(-16);
-//       const salt = await bcrypt.genSalt(10);
-//       const hashedPassword = await bcrypt.hash(randomPassword, salt);
-
-//       user = new User({
-//         contactPerson: contactPerson,
-//         email: email.toLowerCase(),
-//         phone: '',
-//         whatsapp: '',
-//         country: '',
-//         address: '',
-//         city: '',
-//         zipCode: '',
-//         role: 'customer',
-//         password: hashedPassword,
-//         businessType: 'Retailer',
-//         isActive: true,
-//         emailVerified: email_verified,
-//         registrationStatus: 'completed',
-//         firebaseUid: uid,
-//         authProvider: 'google',
-//         profilePicture: picture || '',
-//         permissions: [],
-//         dashboardAccess: []
-//       });
-
-//       await user.save();
-//     }
-
-//     // ✅ Generate token with ALL permissions
-//     const token = jwt.sign(
-//       { 
-//         id: user._id, 
-//         email: user.email,
-//         role: user.role,
-//         permissions: user.permissions || []
-//       },
-//       process.env.JWT_SECRET || 'your-secret-key-change-this',
-//       { expiresIn: process.env.JWT_EXPIRE || '7d' }
-//     );
-
-//     // ✅ Prepare user data with ALL fields
-//     const userData = user.toJSON();
-    
-//     // ✅ ENSURE permissions and dashboardAccess are always present
-//     if (user.role === 'super_admin') {
-//       userData.permissions = ['*'];
-//       userData.dashboardAccess = [
-//         'analytics', 'users', 'products', 'orders', 'content',
-//         'reviews', 'support', 'settings', 'coupons', 'banners',
-//         'blogs', 'delivery', 'payments', 'roles'
-//       ];
-//     } else {
-//       userData.permissions = user.permissions || [];
-//       userData.dashboardAccess = user.dashboardAccess || [];
-//     }
-
-//     const isProfileComplete = !!(user.country && user.address && user.city && user.zipCode && user.phone);
-
-//     console.log('✅ Google auth successful for:', email);
-//     console.log('👤 User role:', user.role);
-//     console.log('🔑 Permissions:', userData.permissions);
-//     console.log('📊 Dashboard Access:', userData.dashboardAccess);
-
-//     res.json({
-//       success: true,
-//       message: 'Google authentication successful',
-//       token,
-//       user: userData,
-//       isProfileComplete,
-//       requiresAdditionalInfo: !isProfileComplete
-//     });
-
-//   } catch (error) {
-//     console.error('❌ Google auth error:', error);
-    
-//     if (error.code === 'auth/id-token-expired') {
-//       return res.status(401).json({
-//         success: false,
-//         error: 'Google token expired'
-//       });
-//     }
-    
-//     if (error.code === 'auth/argument-error') {
-//       return res.status(400).json({
-//         success: false,
-//         error: 'Invalid Google token'
-//       });
-//     }
-
-//     res.status(500).json({
-//       success: false,
-//       error: 'Google authentication failed'
-//     });
-//   }
-// };
-
-// In authController.js - Update googleAuth function
 
 const googleAuth = async (req, res) => {
   try {
@@ -916,7 +795,7 @@ const googleAuth = async (req, res) => {
     if (!idToken) {
       return res.status(400).json({
         success: false,
-        error: 'ID token is required'
+        error: 'ID token is required',
       });
     }
 
@@ -926,30 +805,34 @@ const googleAuth = async (req, res) => {
     let user = await User.findOne({ email: email.toLowerCase() });
 
     if (user) {
-      // ✅ Update firebaseUid if not set
+      // Update firebaseUid if not set
       if (!user.firebaseUid) {
         user.firebaseUid = uid;
         user.authProvider = 'google';
         user.emailVerified = user.emailVerified || email_verified;
         await user.save();
       }
-      
-      // ✅ ENSURE Super Admin has all page permissions
+
+      // Ensure Super Admin has all page permissions
       if (user.role === 'super_admin') {
         const allPageKeys = [
           'dashboard', 'profit_margin',
           'all_orders', 'incomplete_orders', 'order_restrictions', 'courier_settings', 'courier_score',
           'all_products', 'create_products', 'product_cost', 'create_category', 'manage_brands', 'manage_tags',
           'manage_navbar', 'create_banner', 'manage_banner', 'manage_homepage', 'manage_footer',
-            'deal_management', 'trust_results_management',
+          'deal_management', 'trust_results_management',
           'terms_management', 'privacy_management', 'contact_management', 'about_management',
           'pixel_settings', 'custom_code',
           'manage_reviews',
           'create_users', 'manage_users', 'manage_customers', 'role_management',
-          'delivery_settings', 'media_library', 'email_settings', 'settings'
+          'delivery_settings', 'media_library', 'email_settings', 'settings',
         ];
-        
-        if (!user.permissions || user.permissions.length === 0 || !user.permissions.includes('*')) {
+
+        if (
+          !user.permissions ||
+          user.permissions.length === 0 ||
+          !user.permissions.includes('*')
+        ) {
           user.permissions = ['*'];
           user.dashboardAccess = allPageKeys;
           await user.save();
@@ -958,13 +841,13 @@ const googleAuth = async (req, res) => {
     } else {
       // Create new user (regular customer)
       const contactPerson = name || email.split('@')[0];
-      
+
       const randomPassword = Math.random().toString(36).slice(-16);
       const salt = await bcrypt.genSalt(10);
       const hashedPassword = await bcrypt.hash(randomPassword, salt);
 
       user = new User({
-        contactPerson: contactPerson,
+        contactPerson,
         email: email.toLowerCase(),
         phone: '',
         whatsapp: '',
@@ -982,28 +865,39 @@ const googleAuth = async (req, res) => {
         authProvider: 'google',
         profilePicture: picture || '',
         permissions: [],
-        dashboardAccess: []
+        dashboardAccess: [],
       });
 
       await user.save();
+
+      // 🎁 Award registration points — new Google user (customer)
+      try {
+        const rewardResult = await awardRegistrationPoints(user);
+        if (rewardResult.awarded) {
+          console.log(
+            `🎁 Awarded ${rewardResult.points} registration points (Google login → new account) to ${user.email}`
+          );
+        }
+      } catch (rewardErr) {
+        console.error('Google login new-user reward error:', rewardErr);
+      }
     }
 
-    // ✅ Generate token with ALL permissions
+    // Generate token with all permissions
     const token = jwt.sign(
-      { 
-        id: user._id, 
+      {
+        id: user._id,
         email: user.email,
         role: user.role,
-        permissions: user.permissions || []
+        permissions: user.permissions || [],
       },
       process.env.JWT_SECRET || 'your-secret-key-change-this',
       { expiresIn: process.env.JWT_EXPIRE || '7d' }
     );
 
-    // ✅ Prepare user data with ALL fields
+    // Prepare user data
     const userData = user.toJSON();
-    
-    // ✅ ENSURE permissions and dashboardAccess are always present
+
     if (user.role === 'super_admin') {
       userData.permissions = ['*'];
       userData.dashboardAccess = [
@@ -1015,14 +909,20 @@ const googleAuth = async (req, res) => {
         'pixel_settings', 'custom_code',
         'manage_reviews',
         'create_users', 'manage_users', 'manage_customers', 'role_management',
-        'delivery_settings', 'media_library', 'email_settings', 'settings'
+        'delivery_settings', 'media_library', 'email_settings', 'settings',
       ];
     } else {
       userData.permissions = user.permissions || [];
       userData.dashboardAccess = user.dashboardAccess || [];
     }
 
-    const isProfileComplete = !!(user.country && user.address && user.city && user.zipCode && user.phone);
+    const isProfileComplete = !!(
+      user.country &&
+      user.address &&
+      user.city &&
+      user.zipCode &&
+      user.phone
+    );
 
     console.log('✅ Google auth successful for:', email);
     console.log('👤 User role:', user.role);
@@ -1035,29 +935,28 @@ const googleAuth = async (req, res) => {
       token,
       user: userData,
       isProfileComplete,
-      requiresAdditionalInfo: !isProfileComplete
+      requiresAdditionalInfo: !isProfileComplete,
     });
-
   } catch (error) {
     console.error('❌ Google auth error:', error);
-    
+
     if (error.code === 'auth/id-token-expired') {
       return res.status(401).json({
         success: false,
-        error: 'Google token expired'
+        error: 'Google token expired',
       });
     }
-    
+
     if (error.code === 'auth/argument-error') {
       return res.status(400).json({
         success: false,
-        error: 'Invalid Google token'
+        error: 'Invalid Google token',
       });
     }
 
     res.status(500).json({
       success: false,
-      error: 'Google authentication failed'
+      error: 'Google authentication failed',
     });
   }
 };
@@ -1199,7 +1098,26 @@ const googleSignup = async (req, res) => {
       dashboardAccess: []
     });
 
-    await user.save();
+    // await user.save();
+
+    // const isProfileComplete = !!(user.country && user.address && user.city && user.zipCode && user.phone);
+    // sendGoogleWelcomeEmail(user.email, user.contactPerson, !isProfileComplete)
+    //   .catch(err => console.error('Background welcome email failed:', err));
+
+
+        await user.save();
+
+    // 🎁 Award registration points — Google users are always customers
+    try {
+      const rewardResult = await awardRegistrationPoints(user);
+      if (rewardResult.awarded) {
+        console.log(
+          `🎁 Awarded ${rewardResult.points} registration points (Google signup) to ${user.email}`
+        );
+      }
+    } catch (rewardErr) {
+      console.error('Google signup reward error:', rewardErr);
+    }
 
     const isProfileComplete = !!(user.country && user.address && user.city && user.zipCode && user.phone);
     sendGoogleWelcomeEmail(user.email, user.contactPerson, !isProfileComplete)
@@ -1379,9 +1297,21 @@ const adminCreateCustomer = async (req, res) => {
       dashboardAccess: []
     });
 
-    await user.save();
+       await user.save();
 
     console.log('✅ Customer account created by admin:', user._id);
+
+    // 🎁 Award registration points — admin-created customers get them
+    try {
+      const rewardResult = await awardRegistrationPoints(user);
+      if (rewardResult.awarded) {
+        console.log(
+          `🎁 Awarded ${rewardResult.points} registration points to admin-created customer ${user.email}`
+        );
+      }
+    } catch (rewardErr) {
+      console.error('Admin-created customer reward error:', rewardErr);
+    }
 
     try {
       await sendWelcomeEmail(user.email, user.contactPerson);

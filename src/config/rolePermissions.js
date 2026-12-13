@@ -122,7 +122,7 @@ const rolePermissions = {
       // Reviews
       'manage_reviews', 'manage_review_video',
       // ⭐ NEW — Courses & Coupons
-      'manage_courses', 'coupons',
+      'reward_point_management', 'coupons',
       // User Management
       'create_users', 'manage_users', 'manage_customers', 'role_management',
       // ⭐ NEW — Inventory group
@@ -154,7 +154,7 @@ const rolePermissions = {
       'pixel_settings', 'custom_code',
       'manage_reviews', 'manage_review_video',
       // ⭐ Courses & Coupons
-      'manage_courses', 'coupons',
+      'reward_point_management', 'coupons',
       'create_users', 'manage_users', 'manage_customers',
       // ⭐ Inventory
       'inventory',

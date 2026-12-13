@@ -172,7 +172,33 @@ const userSchema = new mongoose.Schema({
   roleAssignedAt: {
     type: Date,
     default: null
-  }
+  },
+    // ============================================
+  // REWARD POINTS
+  // ============================================
+  rewardPointsBalance: {
+    type: Number,
+    default: 0,
+    min: 0,
+  },
+  rewardPointsHistory: [
+    {
+      type: {
+        type: String,
+        enum: ['earn', 'redeem', 'expire', 'adjust', 'registration'],
+        default: 'earn',
+      },
+      points: { type: Number, required: true },
+      orderId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Order',
+        default: null,
+      },
+      note: { type: String, default: '' },
+      expiresAt: { type: Date, default: null },
+      createdAt: { type: Date, default: Date.now },
+    },
+  ],
 }, {
   timestamps: true
 });

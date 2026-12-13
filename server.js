@@ -60,13 +60,16 @@ const trustResultsRoutes = require('./src/routes/trustResultsRoutes');
 const achievementRoutes = require('./src/routes/achievementRoutes');
 const videoRoutes = require('./src/routes/videoRoutes');
 // Add with other route imports
-const courseRoutes = require('./src/routes/courseRoutes');
+
 
 // Add with other route imports
 const reviewSectionRoutes = require('./src/routes/reviewSectionRoutes');
 // Add with other route imports
 const saleBannerRoutes = require('./src/routes/saleBannerRoutes');
 const videoReviewRoutes = require('./src/routes/videoReviewRoutes');
+const adminRewardRoutes = require('./src/routes/adminRewardRoutes');
+const userRewardRoutes = require('./src/routes/userRewardRoutes');
+
 
 
 
@@ -351,9 +354,13 @@ app.use('/api/trust-results', trustResultsRoutes);
 // Add with other route usage (after dealRoutes)
 app.use('/api/achievements', achievementRoutes);
 app.use('/api/videos', videoRoutes);
+app.use('/api/admin/rewards', adminRewardRoutes);
+
+app.use('/api/user', userRewardRoutes);
+
 
 // Add with other route usage
-app.use('/api/courses', courseRoutes);
+
 
 // Courier Lifetime Stats
 app.get('/api/courier-lifetime', async (req, res) => {

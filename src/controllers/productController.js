@@ -722,7 +722,8 @@ const getProducts = async (req, res) => {
       minRating,
       minStock,
       maxStock,
-      isActive
+      isActive,
+      ageGroup,
     } = req.query;
 
     let query = {};
@@ -744,6 +745,19 @@ const getProducts = async (req, res) => {
     if (childSubcategory) {
       query.childSubcategory = childSubcategory;
     }
+
+    if (ageGroup) {
+  const ageGroups = String(ageGroup)
+    .split(',')
+    .map((a) => a.trim())
+    .filter(Boolean);
+
+  if (ageGroups.length === 1) {
+    query.ageGroup = ageGroups[0];
+  } else if (ageGroups.length > 1) {
+    query.ageGroup = { $in: ageGroups };
+  }
+}
 
     if (brand) {
       if (typeof brand === 'string' && !brand.match(/^[0-9a-fA-F]{24}$/)) {
