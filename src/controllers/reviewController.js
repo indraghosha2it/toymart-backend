@@ -151,7 +151,13 @@ const createReview = async (req, res) => {
       guestName: isGuest ? userName : null,
       isVerifiedPurchase,
       status: 'pending',
-      isApproved: false
+      isApproved: false,
+      createdBy: isLoggedIn ? req.user.id : null,
+      creatorRole: isLoggedIn
+  ? (['admin', 'super_admin', 'moderator'].includes(req.user.role)
+      ? req.user.role
+      : 'customer')
+  : 'guest',
     });
 
     // Populate user info for response (if logged in)
@@ -179,12 +185,219 @@ const createReview = async (req, res) => {
 // @desc    Get all reviews (with filters)
 // @route   GET /api/reviews
 // @access  Public/Private (Admin/Mod/SuperAdmin can see all)
+// const getReviews = async (req, res) => {
+//   try {
+//     console.log('=== GET REVIEWS DEBUG ===');
+//     console.log('User:', req.user ? { id: req.user.id, role: req.user.role } : 'No user');
+//     console.log('Query params:', req.query);
+    
+//     const {
+//       page = 1,
+//       limit = 10,
+//       productId,
+//       userId,
+//       status,
+//       rating,
+//       isApproved,
+//       search,
+//       sort = '-createdAt',
+//       includeUserPending = 'false' // NEW: flag to include user's pending reviews
+//     } = req.query;
+
+//     const query = {};
+
+//     // Filter by product
+//     if (productId) {
+//       query.product = productId;
+//     }
+
+//     // Filter by user
+//     if (userId) {
+//       if (userId === 'me') {
+//         // Get current user's reviews
+//         if (!req.user) {
+//           return res.status(401).json({
+//             success: false,
+//             error: 'Please login to view your reviews'
+//           });
+//         }
+//         query.user = req.user.id;
+//       } else {
+//         query.user = userId;
+//       }
+//     }
+
+//     // Get current logged-in user ID and role
+//     const currentUserId = req.user?._id || req.user?.id;
+//     const userRole = req.user?.role;
+    
+//     // Check if user is admin, moderator, OR super_admin
+//     const isAdminOrMod = userRole && ['admin', 'moderator', 'super_admin'].includes(userRole);
+    
+//     console.log('Is Admin/Mod/SuperAdmin:', isAdminOrMod);
+//     console.log('User Role:', userRole);
+
+//     // ========== STATUS FILTERING ==========
+//     // If status is 'approved' and user is logged in, we want to show:
+//     // 1. All approved reviews
+//     // 2. User's own pending reviews (if includeUserPending is true)
+//     const shouldIncludePending = includeUserPending === 'true' && currentUserId;
+    
+//     if (status && status !== 'all') {
+//       // If status is 'approved' and user wants to see their pending reviews too
+//       if (status === 'approved' && shouldIncludePending) {
+//         // Show approved reviews + user's pending reviews
+//         query.$or = [
+//           { status: 'approved', isApproved: true },
+//           { user: currentUserId, status: 'pending' }
+//         ];
+//         // Don't set query.status directly
+//       } else {
+//         // Normal status filter
+//         query.status = status;
+//       }
+//     } else if (!status && !isAdminOrMod) {
+//       // If no status filter and user is not admin/mod/super_admin
+//       // Show approved reviews + user's own pending/rejected
+//       query.$or = [
+//         { status: 'approved', isApproved: true },
+//         ...(currentUserId ? [
+//           { user: currentUserId, status: 'pending' },
+//           { user: currentUserId, status: 'rejected' }
+//         ] : [])
+//       ];
+//     }
+//     // For admin/mod/super_admin with no status filter, show ALL reviews
+//     // No additional filtering needed
+
+//     // Filter by rating
+//     if (rating && rating !== 'all') {
+//       query.rating = parseInt(rating);
+//     }
+
+//     // Filter by approval status (admin/mod/super_admin only)
+//     if (isApproved !== undefined && isApproved !== 'all' && isAdminOrMod) {
+//       query.isApproved = isApproved === 'true';
+//     }
+
+//     // Search in comment and title
+//     if (search && search.trim()) {
+//       const searchRegex = { $regex: search, $options: 'i' };
+//       if (query.$or) {
+//         query.$or.push(
+//           { comment: searchRegex },
+//           { title: searchRegex },
+//           { userName: searchRegex }
+//         );
+//       } else {
+//         query.$or = [
+//           { comment: searchRegex },
+//           { title: searchRegex },
+//           { userName: searchRegex }
+//         ];
+//       }
+//     }
+
+//     console.log('Final query:', JSON.stringify(query, null, 2));
+    
+//     // Count total reviews in database for debugging
+//     const totalAll = await Review.countDocuments({});
+//     console.log('Total reviews in database:', totalAll);
+    
+//     // Count with our query
+//     const countWithQuery = await Review.countDocuments(query);
+//     console.log('Reviews matching query:', countWithQuery);
+    
+//     // Pagination
+//     const skip = (parseInt(page) - 1) * parseInt(limit);
+    
+//     // Sort options
+//     let sortOption = {};
+//     switch (sort) {
+//       case 'rating_asc':
+//         sortOption = { rating: 1 };
+//         break;
+//       case 'rating_desc':
+//         sortOption = { rating: -1 };
+//         break;
+//       case 'oldest':
+//         sortOption = { createdAt: 1 };
+//         break;
+//       default:
+//         sortOption = { createdAt: -1 };
+//     }
+
+//     const [reviews, total] = await Promise.all([
+//       Review.find(query)
+//         .populate('user', 'contactPerson email profilePicture')
+//         .populate('product', 'productName slug images')
+//         .populate('createdBy', 'contactPerson companyName email role profilePicture')   // NEW
+//     .populate('editedBy', 'contactPerson companyName email role profilePicture')
+//         .sort(sortOption)
+//         .skip(skip)
+//         .limit(parseInt(limit)),
+//       Review.countDocuments(query)
+//     ]);
+
+//     console.log(`Found ${reviews.length} reviews out of ${total} total matching query`);
+//     console.log('First review sample:', reviews[0] ? {
+//       id: reviews[0]._id,
+//       productName: reviews[0].productName,
+//       status: reviews[0].status
+//     } : 'No reviews');
+
+//     // Calculate average rating and distribution for products (if product filter is applied)
+//     let stats = null;
+//     if (productId) {
+//       const allProductReviews = await Review.find({ 
+//         product: productId, 
+//         status: 'approved',
+//         isApproved: true 
+//       });
+      
+//       const totalReviews = allProductReviews.length;
+//       const avgRating = totalReviews > 0 
+//         ? allProductReviews.reduce((sum, r) => sum + r.rating, 0) / totalReviews 
+//         : 0;
+      
+//       const distribution = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+//       allProductReviews.forEach(r => {
+//         distribution[r.rating]++;
+//       });
+      
+//       stats = {
+//         averageRating: Math.round(avgRating * 10) / 10,
+//         totalReviews,
+//         ratingDistribution: distribution
+//       };
+//     }
+
+//     res.json({
+//       success: true,
+//       data: reviews,
+//       stats,
+//       pagination: {
+//         total,
+//         page: parseInt(page),
+//         pages: Math.ceil(total / parseInt(limit)),
+//         limit: parseInt(limit)
+//       }
+//     });
+
+//   } catch (error) {
+//     console.error('Get reviews error:', error);
+//     res.status(500).json({
+//       success: false,
+//       error: error.message || 'Failed to fetch reviews'
+//     });
+//   }
+// };
+
+// @desc    Get all reviews (with filters)
+// @route   GET /api/reviews
+// @access  Public/Private (Admin/Mod/SuperAdmin can see all)
 const getReviews = async (req, res) => {
   try {
-    console.log('=== GET REVIEWS DEBUG ===');
-    console.log('User:', req.user ? { id: req.user.id, role: req.user.role } : 'No user');
-    console.log('Query params:', req.query);
-    
     const {
       page = 1,
       limit = 10,
@@ -195,24 +408,24 @@ const getReviews = async (req, res) => {
       isApproved,
       search,
       sort = '-createdAt',
-      includeUserPending = 'false' // NEW: flag to include user's pending reviews
+      includeUserPending = 'false',
+      reviewerType, // NEW
     } = req.query;
 
     const query = {};
 
-    // Filter by product
+    // ---- Product filter ----
     if (productId) {
       query.product = productId;
     }
 
-    // Filter by user
+    // ---- User filter ----
     if (userId) {
       if (userId === 'me') {
-        // Get current user's reviews
         if (!req.user) {
           return res.status(401).json({
             success: false,
-            error: 'Please login to view your reviews'
+            error: 'Please login to view your reviews',
           });
         }
         query.user = req.user.id;
@@ -221,91 +434,83 @@ const getReviews = async (req, res) => {
       }
     }
 
-    // Get current logged-in user ID and role
     const currentUserId = req.user?._id || req.user?.id;
     const userRole = req.user?.role;
-    
-    // Check if user is admin, moderator, OR super_admin
-    const isAdminOrMod = userRole && ['admin', 'moderator', 'super_admin'].includes(userRole);
-    
-    console.log('Is Admin/Mod/SuperAdmin:', isAdminOrMod);
-    console.log('User Role:', userRole);
+    const isAdminOrMod =
+      userRole && ['admin', 'moderator', 'super_admin'].includes(userRole);
+
+    // ========== REVIEWER TYPE FILTER ==========
+    if (reviewerType && reviewerType !== 'all') {
+      if (reviewerType === 'customer') {
+        query.creatorRole = { $in: ['customer', 'guest'] };
+      } else if (reviewerType === 'staff') {
+        query.creatorRole = { $in: ['admin', 'super_admin', 'moderator'] };
+      } else if (
+        ['admin', 'super_admin', 'moderator'].includes(reviewerType)
+      ) {
+        query.creatorRole = reviewerType;
+      }
+    }
 
     // ========== STATUS FILTERING ==========
-    // If status is 'approved' and user is logged in, we want to show:
-    // 1. All approved reviews
-    // 2. User's own pending reviews (if includeUserPending is true)
-    const shouldIncludePending = includeUserPending === 'true' && currentUserId;
-    
+    const shouldIncludePending =
+      includeUserPending === 'true' && currentUserId;
+
     if (status && status !== 'all') {
-      // If status is 'approved' and user wants to see their pending reviews too
       if (status === 'approved' && shouldIncludePending) {
-        // Show approved reviews + user's pending reviews
         query.$or = [
           { status: 'approved', isApproved: true },
-          { user: currentUserId, status: 'pending' }
+          { user: currentUserId, status: 'pending' },
         ];
-        // Don't set query.status directly
       } else {
-        // Normal status filter
         query.status = status;
       }
     } else if (!status && !isAdminOrMod) {
-      // If no status filter and user is not admin/mod/super_admin
-      // Show approved reviews + user's own pending/rejected
       query.$or = [
         { status: 'approved', isApproved: true },
-        ...(currentUserId ? [
-          { user: currentUserId, status: 'pending' },
-          { user: currentUserId, status: 'rejected' }
-        ] : [])
+        ...(currentUserId
+          ? [
+              { user: currentUserId, status: 'pending' },
+              { user: currentUserId, status: 'rejected' },
+            ]
+          : []),
       ];
     }
-    // For admin/mod/super_admin with no status filter, show ALL reviews
-    // No additional filtering needed
 
-    // Filter by rating
+    // ---- Rating filter ----
     if (rating && rating !== 'all') {
       query.rating = parseInt(rating);
     }
 
-    // Filter by approval status (admin/mod/super_admin only)
+    // ---- Approval filter (staff only) ----
     if (isApproved !== undefined && isApproved !== 'all' && isAdminOrMod) {
       query.isApproved = isApproved === 'true';
     }
 
-    // Search in comment and title
+    // ---- Search ----
     if (search && search.trim()) {
-      const searchRegex = { $regex: search, $options: 'i' };
+      const searchRegex = { $regex: search.trim(), $options: 'i' };
       if (query.$or) {
         query.$or.push(
           { comment: searchRegex },
           { title: searchRegex },
-          { userName: searchRegex }
+          { userName: searchRegex },
+          { email: searchRegex }
         );
       } else {
         query.$or = [
           { comment: searchRegex },
           { title: searchRegex },
-          { userName: searchRegex }
+          { userName: searchRegex },
+          { email: searchRegex },
         ];
       }
     }
 
-    console.log('Final query:', JSON.stringify(query, null, 2));
-    
-    // Count total reviews in database for debugging
-    const totalAll = await Review.countDocuments({});
-    console.log('Total reviews in database:', totalAll);
-    
-    // Count with our query
-    const countWithQuery = await Review.countDocuments(query);
-    console.log('Reviews matching query:', countWithQuery);
-    
-    // Pagination
+    // ---- Pagination ----
     const skip = (parseInt(page) - 1) * parseInt(limit);
-    
-    // Sort options
+
+    // ---- Sort ----
     let sortOption = {};
     switch (sort) {
       case 'rating_asc':
@@ -325,42 +530,45 @@ const getReviews = async (req, res) => {
       Review.find(query)
         .populate('user', 'contactPerson email profilePicture')
         .populate('product', 'productName slug images')
+        .populate(
+          'createdBy',
+          'contactPerson companyName email role profilePicture'
+        )
+        .populate(
+          'editedBy',
+          'contactPerson companyName email role profilePicture'
+        )
         .sort(sortOption)
         .skip(skip)
         .limit(parseInt(limit)),
-      Review.countDocuments(query)
+      Review.countDocuments(query),
     ]);
 
-    console.log(`Found ${reviews.length} reviews out of ${total} total matching query`);
-    console.log('First review sample:', reviews[0] ? {
-      id: reviews[0]._id,
-      productName: reviews[0].productName,
-      status: reviews[0].status
-    } : 'No reviews');
-
-    // Calculate average rating and distribution for products (if product filter is applied)
+    // ---- Product stats (only when filtering by product) ----
     let stats = null;
     if (productId) {
-      const allProductReviews = await Review.find({ 
-        product: productId, 
+      const allProductReviews = await Review.find({
+        product: productId,
         status: 'approved',
-        isApproved: true 
+        isApproved: true,
       });
-      
+
       const totalReviews = allProductReviews.length;
-      const avgRating = totalReviews > 0 
-        ? allProductReviews.reduce((sum, r) => sum + r.rating, 0) / totalReviews 
-        : 0;
-      
+      const avgRating =
+        totalReviews > 0
+          ? allProductReviews.reduce((sum, r) => sum + r.rating, 0) /
+            totalReviews
+          : 0;
+
       const distribution = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-      allProductReviews.forEach(r => {
+      allProductReviews.forEach((r) => {
         distribution[r.rating]++;
       });
-      
+
       stats = {
         averageRating: Math.round(avgRating * 10) / 10,
         totalReviews,
-        ratingDistribution: distribution
+        ratingDistribution: distribution,
       };
     }
 
@@ -372,15 +580,14 @@ const getReviews = async (req, res) => {
         total,
         page: parseInt(page),
         pages: Math.ceil(total / parseInt(limit)),
-        limit: parseInt(limit)
-      }
+        limit: parseInt(limit),
+      },
     });
-
   } catch (error) {
     console.error('Get reviews error:', error);
     res.status(500).json({
       success: false,
-      error: error.message || 'Failed to fetch reviews'
+      error: error.message || 'Failed to fetch reviews',
     });
   }
 };
@@ -392,7 +599,9 @@ const getReviewById = async (req, res) => {
   try {
     const review = await Review.findById(req.params.id)
       .populate('user', 'contactPerson email profilePicture')
-      .populate('product', 'productName slug images regularPrice discountPrice');
+      .populate('product', 'productName slug images regularPrice discountPrice')
+     .populate('createdBy', 'contactPerson companyName email role profilePicture')  // NEW
+  .populate('editedBy', 'contactPerson companyName email role profilePicture');   
 
     if (!review) {
       return res.status(404).json({
@@ -423,9 +632,7 @@ const getReviewById = async (req, res) => {
   }
 };
 
-// @desc    Update review
-// @route   PUT /api/reviews/:id
-// @access  Private (Owner or Admin/Mod/SuperAdmin)
+
 // const updateReview = async (req, res) => {
 //   try {
 //     const review = await Review.findById(req.params.id);
@@ -508,38 +715,95 @@ const getReviewById = async (req, res) => {
 //       review.isFeatured = isFeatured;
 //     }
 
-//     // Handle image deletion
-//     if (imagesToDelete && imagesToDelete.length > 0 && (isOwner || isModerator || isAdmin || isSuperAdmin)) {
+//     // ========== HANDLE IMAGE DELETION ==========
+//     if (imagesToDelete && Array.isArray(imagesToDelete) && imagesToDelete.length > 0) {
+//       console.log('Images to delete:', imagesToDelete);
+      
+//       // Delete each image from Cloudinary
 //       for (const publicId of imagesToDelete) {
-//         try {
-//           await cloudinary.uploader.destroy(publicId);
-//           console.log(`Deleted image: ${publicId}`);
-//         } catch (err) {
-//           console.error('Failed to delete image:', err);
+//         if (publicId) {
+//           try {
+//             // Check if it's a Cloudinary public ID (not a full URL)
+//             let cloudinaryPublicId = publicId;
+            
+//             // If it's a full URL, extract the public ID
+//             if (publicId.startsWith('http')) {
+//               // Extract public ID from Cloudinary URL
+//               const parts = publicId.split('/');
+//               const uploadIndex = parts.findIndex(part => part === 'upload');
+//               if (uploadIndex !== -1 && uploadIndex + 2 < parts.length) {
+//                 cloudinaryPublicId = parts.slice(uploadIndex + 2).join('/');
+//                 // Remove file extension
+//                 cloudinaryPublicId = cloudinaryPublicId.substring(0, cloudinaryPublicId.lastIndexOf('.'));
+//               }
+//             }
+            
+//             console.log(`Attempting to delete image: ${cloudinaryPublicId}`);
+//             const result = await cloudinary.uploader.destroy(cloudinaryPublicId);
+//             console.log(`Cloudinary delete result for ${cloudinaryPublicId}:`, result);
+            
+//             if (result.result !== 'ok') {
+//               console.warn(`Failed to delete image ${cloudinaryPublicId}:`, result);
+//             }
+//           } catch (err) {
+//             console.error('Failed to delete image from Cloudinary:', err);
+//           }
 //         }
 //       }
-//       review.images = review.images.filter(img => !imagesToDelete.includes(img.publicId));
+      
+//       // Remove deleted images from review.images
+//       review.images = review.images.filter(img => {
+//         // Check if this image's publicId is in the delete list
+//         const publicId = img.publicId;
+//         if (!publicId) return true; // Keep images without publicId
+        
+//         // If the publicId is in the delete list, remove it
+//         const shouldDelete = imagesToDelete.some(id => id === publicId);
+//         return !shouldDelete;
+//       });
+      
+//       console.log(`Images after deletion: ${review.images.length}`);
 //     }
 
-//     // Handle video deletion
+//     // ========== HANDLE VIDEO DELETION ==========
 //     if (videoToDelete && (isOwner || isModerator || isAdmin || isSuperAdmin)) {
+//       console.log('Video to delete:', videoToDelete);
+      
 //       try {
-//         await cloudinary.uploader.destroy(videoToDelete, { resource_type: 'video' });
-//         console.log(`Deleted video: ${videoToDelete}`);
+//         let cloudinaryPublicId = videoToDelete;
+        
+//         // If it's a full URL, extract the public ID
+//         if (videoToDelete.startsWith('http')) {
+//           const parts = videoToDelete.split('/');
+//           const uploadIndex = parts.findIndex(part => part === 'upload');
+//           if (uploadIndex !== -1 && uploadIndex + 2 < parts.length) {
+//             cloudinaryPublicId = parts.slice(uploadIndex + 2).join('/');
+//             cloudinaryPublicId = cloudinaryPublicId.substring(0, cloudinaryPublicId.lastIndexOf('.'));
+//           }
+//         }
+        
+//         console.log(`Attempting to delete video: ${cloudinaryPublicId}`);
+//         const result = await cloudinary.uploader.destroy(cloudinaryPublicId, { resource_type: 'video' });
+//         console.log(`Cloudinary delete result for video:`, result);
+        
+//         if (result.result === 'ok') {
+//           review.video = null;
+//         } else {
+//           console.warn('Failed to delete video:', result);
+//         }
 //       } catch (err) {
-//         console.error('Failed to delete video:', err);
+//         console.error('Failed to delete video from Cloudinary:', err);
 //       }
-//       review.video = null;
 //     }
 
-//     // Add new images
-//     if (newImages && newImages.length > 0 && (isOwner || isModerator || isAdmin || isSuperAdmin)) {
+//     // ========== ADD NEW IMAGES ==========
+//     if (newImages && Array.isArray(newImages) && newImages.length > 0 && (isOwner || isModerator || isAdmin || isSuperAdmin)) {
 //       if (!review.images) review.images = [];
 //       review.images = [...review.images, ...newImages];
 //       console.log(`Added ${newImages.length} new images`);
 //     }
 
-//     // Add new video
+//     // ========== ADD NEW VIDEO ==========
 //     if (newVideo && (isOwner || isModerator || isAdmin || isSuperAdmin)) {
 //       review.video = newVideo;
 //       console.log('Added new video');
@@ -562,6 +826,10 @@ const getReviewById = async (req, res) => {
 //   }
 // };
 
+// @desc    Delete review
+// @route   DELETE /api/reviews/:id
+// @access  Private (Admin/Mod/SuperAdmin only)
+
 // @desc    Update review
 // @route   PUT /api/reviews/:id
 // @access  Private (Owner or Admin/Mod/SuperAdmin)
@@ -572,7 +840,7 @@ const updateReview = async (req, res) => {
     if (!review) {
       return res.status(404).json({
         success: false,
-        error: 'Review not found'
+        error: 'Review not found',
       });
     }
 
@@ -581,27 +849,29 @@ const updateReview = async (req, res) => {
     const isModerator = req.user.role === 'moderator';
     const isAdmin = req.user.role === 'admin';
     const isSuperAdmin = req.user.role === 'super_admin';
+    const isStaff = isModerator || isAdmin || isSuperAdmin;
 
-    // For guest reviews, only admin/moderator/super_admin can edit
+    // For guest reviews, only staff can edit
     if (!review.user) {
-      if (!isModerator && !isAdmin && !isSuperAdmin) {
+      if (!isStaff) {
         return res.status(403).json({
           success: false,
-          error: 'Only admins, moderators, and super admins can edit guest reviews'
+          error:
+            'Only admins, moderators, and super admins can edit guest reviews',
         });
       }
-    } else if (!isOwner && !isModerator && !isAdmin && !isSuperAdmin) {
+    } else if (!isOwner && !isStaff) {
       return res.status(403).json({
         success: false,
-        error: 'You are not authorized to update this review'
+        error: 'You are not authorized to update this review',
       });
     }
 
     // Regular users can only update their own pending reviews
-    if (isOwner && !isModerator && !isAdmin && !isSuperAdmin && review.status !== 'pending') {
+    if (isOwner && !isStaff && review.status !== 'pending') {
       return res.status(400).json({
         success: false,
-        error: 'You can only edit pending reviews'
+        error: 'You can only edit pending reviews',
       });
     }
 
@@ -612,27 +882,64 @@ const updateReview = async (req, res) => {
       isAnonymous,
       status,
       isFeatured,
+      // Staff-editable metadata
+      userName,
+      email,
+      relationship,
+      profilePhoto,
+      isVerifiedPurchase,
+      productId,
+      productName,
+      // Media
       imagesToDelete,
       videoToDelete,
       newImages,
-      newVideo
+      newVideo,
     } = req.body;
 
-    // Update text fields
+    // ============ BASIC TEXT FIELDS ============
     if (rating !== undefined) review.rating = rating;
     if (title !== undefined) review.title = title;
     if (comment !== undefined) review.comment = comment.trim();
-    if (isAnonymous !== undefined && review.user) review.isAnonymous = isAnonymous;
-    
-    // Update status (admin/mod/super_admin only)
-    if (status && (isModerator || isAdmin || isSuperAdmin)) {
+    if (isAnonymous !== undefined && review.user) {
+      review.isAnonymous = isAnonymous;
+    }
+
+    // ============ STAFF-ONLY METADATA ============
+    if (isStaff) {
+      if (userName !== undefined && userName.trim()) {
+        review.userName = userName.trim();
+        if (review.isGuest) review.guestName = userName.trim();
+      }
+      if (email !== undefined) {
+        const normalized = email ? email.trim().toLowerCase() : '';
+        review.email = normalized;
+        if (review.isGuest) review.guestEmail = normalized || null;
+      }
+      if (relationship !== undefined) {
+        review.relationship = relationship || '';
+      }
+      if (profilePhoto !== undefined) {
+        review.profilePhoto = profilePhoto || '';
+      }
+      if (isVerifiedPurchase !== undefined) {
+        review.isVerifiedPurchase = !!isVerifiedPurchase;
+      }
+      if (productId !== undefined && productId) {
+        review.product = productId;
+      }
+      if (productName !== undefined) {
+        review.productName = productName || '';
+      }
+    }
+
+    // ============ STATUS / FEATURED (staff only) ============
+    if (status && isStaff) {
       review.status = status;
       if (status === 'approved') {
         review.isApproved = true;
         review.moderatedBy = req.user.id;
         review.moderatedAt = new Date();
-        
-        // Update product stats when review is approved
         if (review.product) {
           await updateProductReviewStats(review.product);
         }
@@ -640,127 +947,102 @@ const updateReview = async (req, res) => {
         review.isApproved = false;
         review.moderatedBy = req.user.id;
         review.moderatedAt = new Date();
+      } else if (status === 'pending') {
+        review.isApproved = false;
       }
     }
-    
-    if (isFeatured !== undefined && (isModerator || isAdmin || isSuperAdmin)) {
+
+    if (isFeatured !== undefined && isStaff) {
       review.isFeatured = isFeatured;
     }
 
-    // ========== HANDLE IMAGE DELETION ==========
-    if (imagesToDelete && Array.isArray(imagesToDelete) && imagesToDelete.length > 0) {
-      console.log('Images to delete:', imagesToDelete);
-      
-      // Delete each image from Cloudinary
+    // ============ IMAGE DELETION ============
+    if (
+      imagesToDelete &&
+      Array.isArray(imagesToDelete) &&
+      imagesToDelete.length > 0
+    ) {
       for (const publicId of imagesToDelete) {
-        if (publicId) {
-          try {
-            // Check if it's a Cloudinary public ID (not a full URL)
-            let cloudinaryPublicId = publicId;
-            
-            // If it's a full URL, extract the public ID
-            if (publicId.startsWith('http')) {
-              // Extract public ID from Cloudinary URL
-              const parts = publicId.split('/');
-              const uploadIndex = parts.findIndex(part => part === 'upload');
-              if (uploadIndex !== -1 && uploadIndex + 2 < parts.length) {
-                cloudinaryPublicId = parts.slice(uploadIndex + 2).join('/');
-                // Remove file extension
-                cloudinaryPublicId = cloudinaryPublicId.substring(0, cloudinaryPublicId.lastIndexOf('.'));
-              }
+        if (!publicId) continue;
+        try {
+          let cid = publicId;
+          if (publicId.startsWith('http')) {
+            const parts = publicId.split('/');
+            const uploadIdx = parts.findIndex((p) => p === 'upload');
+            if (uploadIdx !== -1 && uploadIdx + 2 < parts.length) {
+              cid = parts.slice(uploadIdx + 2).join('/');
+              cid = cid.substring(0, cid.lastIndexOf('.'));
             }
-            
-            console.log(`Attempting to delete image: ${cloudinaryPublicId}`);
-            const result = await cloudinary.uploader.destroy(cloudinaryPublicId);
-            console.log(`Cloudinary delete result for ${cloudinaryPublicId}:`, result);
-            
-            if (result.result !== 'ok') {
-              console.warn(`Failed to delete image ${cloudinaryPublicId}:`, result);
-            }
-          } catch (err) {
-            console.error('Failed to delete image from Cloudinary:', err);
           }
+          await cloudinary.uploader.destroy(cid);
+        } catch (err) {
+          console.error('Failed to delete image from Cloudinary:', err);
         }
       }
-      
-      // Remove deleted images from review.images
-      review.images = review.images.filter(img => {
-        // Check if this image's publicId is in the delete list
-        const publicId = img.publicId;
-        if (!publicId) return true; // Keep images without publicId
-        
-        // If the publicId is in the delete list, remove it
-        const shouldDelete = imagesToDelete.some(id => id === publicId);
-        return !shouldDelete;
-      });
-      
-      console.log(`Images after deletion: ${review.images.length}`);
+      review.images = review.images.filter(
+        (img) => !img.publicId || !imagesToDelete.includes(img.publicId)
+      );
     }
 
-    // ========== HANDLE VIDEO DELETION ==========
-    if (videoToDelete && (isOwner || isModerator || isAdmin || isSuperAdmin)) {
-      console.log('Video to delete:', videoToDelete);
-      
+    // ============ VIDEO DELETION ============
+    if (videoToDelete) {
       try {
-        let cloudinaryPublicId = videoToDelete;
-        
-        // If it's a full URL, extract the public ID
+        let cid = videoToDelete;
         if (videoToDelete.startsWith('http')) {
           const parts = videoToDelete.split('/');
-          const uploadIndex = parts.findIndex(part => part === 'upload');
-          if (uploadIndex !== -1 && uploadIndex + 2 < parts.length) {
-            cloudinaryPublicId = parts.slice(uploadIndex + 2).join('/');
-            cloudinaryPublicId = cloudinaryPublicId.substring(0, cloudinaryPublicId.lastIndexOf('.'));
+          const uploadIdx = parts.findIndex((p) => p === 'upload');
+          if (uploadIdx !== -1 && uploadIdx + 2 < parts.length) {
+            cid = parts.slice(uploadIdx + 2).join('/');
+            cid = cid.substring(0, cid.lastIndexOf('.'));
           }
         }
-        
-        console.log(`Attempting to delete video: ${cloudinaryPublicId}`);
-        const result = await cloudinary.uploader.destroy(cloudinaryPublicId, { resource_type: 'video' });
-        console.log(`Cloudinary delete result for video:`, result);
-        
+        const result = await cloudinary.uploader.destroy(cid, {
+          resource_type: 'video',
+        });
         if (result.result === 'ok') {
           review.video = null;
-        } else {
-          console.warn('Failed to delete video:', result);
         }
       } catch (err) {
         console.error('Failed to delete video from Cloudinary:', err);
       }
     }
 
-    // ========== ADD NEW IMAGES ==========
-    if (newImages && Array.isArray(newImages) && newImages.length > 0 && (isOwner || isModerator || isAdmin || isSuperAdmin)) {
+    // ============ ADD NEW IMAGES ============
+    if (newImages && Array.isArray(newImages) && newImages.length > 0) {
       if (!review.images) review.images = [];
       review.images = [...review.images, ...newImages];
-      console.log(`Added ${newImages.length} new images`);
     }
 
-    // ========== ADD NEW VIDEO ==========
-    if (newVideo && (isOwner || isModerator || isAdmin || isSuperAdmin)) {
+    // ============ ADD NEW VIDEO ============
+    if (newVideo) {
       review.video = newVideo;
-      console.log('Added new video');
     }
+
+    // ============ AUDIT: WHO EDITED THIS ============
+    review.editedBy = req.user.id;
+    review.editedAt = new Date();
 
     await review.save();
+
+    // Populate audit users for the response
+    await review.populate('createdBy', 'contactPerson companyName email role');
+    await review.populate('editedBy', 'contactPerson companyName email role');
 
     res.json({
       success: true,
       data: review,
-      message: 'Review updated successfully'
+      message: 'Review updated successfully',
     });
-
   } catch (error) {
     console.error('Update review error:', error);
     res.status(500).json({
       success: false,
-      error: error.message || 'Failed to update review'
+      error: error.message || 'Failed to update review',
     });
   }
 };
 
-// @desc    Delete review
-// @route   DELETE /api/reviews/:id
-// @access  Private (Admin/Mod/SuperAdmin only)
+
 const deleteReview = async (req, res) => {
   try {
     const review = await Review.findById(req.params.id);
@@ -1232,6 +1514,143 @@ const updateProductReviewStats = async (productId) => {
   }
 };
 
+// @desc    Admin creates a review for any product (auto-approved)
+// @route   POST /api/reviews/admin
+// @access  Private (Admin/Moderator/SuperAdmin)
+const adminCreateReview = async (req, res) => {
+  try {
+    const {
+      productId,
+      productName = '',
+      reviewerName,
+      reviewerEmail = '',
+      relationship = '',
+      profilePhoto = '',
+      isVerifiedPurchase = false,
+      rating,
+      title = '',
+      comment,
+      images = [],
+      video = null,
+      isActive = true, // controls `isApproved` / `status`
+      isFeatured = false,
+    } = req.body;
+
+    // ============ VALIDATION ============
+    if (!productId) {
+      return res.status(400).json({ success: false, error: 'Product is required' });
+    }
+
+    const product = await Product.findById(productId).select('productName slug images');
+    if (!product) {
+      return res.status(400).json({ success: false, error: 'Product not found' });
+    }
+
+    if (!reviewerName || !reviewerName.trim()) {
+      return res.status(400).json({ success: false, error: 'Reviewer name is required' });
+    }
+
+    if (!rating || rating < 1 || rating > 5) {
+      return res.status(400).json({ success: false, error: 'Rating must be between 1 and 5' });
+    }
+
+    if (!comment || comment.trim().length < 10) {
+      return res.status(400).json({ success: false, error: 'Review must be at least 10 characters long' });
+    }
+
+    if (comment.length > 500) {
+      return res.status(400).json({ success: false, error: 'Review cannot exceed 500 characters' });
+    }
+
+    // ============ CREATE ============
+    const review = await Review.create({
+      // No real user account — this is an admin-authored review
+      user: null,
+      isGuest: true,
+      guestName: reviewerName.trim(),
+      guestEmail: reviewerEmail ? reviewerEmail.trim().toLowerCase() : null,
+
+      // Display fields
+      userName: reviewerName.trim(),
+      email: reviewerEmail ? reviewerEmail.trim().toLowerCase() : '',
+      relationship: relationship.trim(),
+      profilePhoto: profilePhoto || '',
+
+      // Product
+      product: productId,
+      productName: product.productName || productName,
+
+      // Content
+      rating: Number(rating),
+      title: title.trim(),
+      comment: comment.trim(),
+      images: Array.isArray(images) ? images : [],
+      video: video || null,
+
+      // Flags
+      isAnonymous: false,
+      isVerifiedPurchase: !!isVerifiedPurchase,
+      isFeatured: !!isFeatured,
+
+      // Auto-approved (admin authored) — unless admin unchecked "Active"
+      status: isActive ? 'approved' : 'pending',
+      isApproved: !!isActive,
+      moderatedBy: req.user.id,
+      moderatedAt: new Date(),
+       createdBy: req.user.id,
+       creatorRole: req.user.role || 'admin',
+    });
+
+    await review.populate('product', 'productName slug images');
+
+    // Update product stats if published
+    if (review.status === 'approved' && review.product) {
+      await updateProductReviewStats(review.product);
+    }
+
+    res.status(201).json({
+      success: true,
+      data: review,
+      message: isActive
+        ? 'Review created and published'
+        : 'Review created (saved as pending)',
+    });
+  } catch (error) {
+    console.error('Admin create review error:', error);
+    res.status(500).json({
+      success: false,
+      error: error.message || 'Failed to create review',
+    });
+  }
+};
+
+// @desc    Search products for admin review form
+// @route   GET /api/reviews/admin/search-products?q=...&limit=10
+// @access  Private (Admin/Moderator/SuperAdmin)
+const adminSearchProducts = async (req, res) => {
+  try {
+    const { q = '', limit = 10 } = req.query;
+    const lim = Math.min(parseInt(limit) || 10, 20);
+
+    const query = {};
+    if (q && q.trim()) {
+      const rx = new RegExp(q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      query.$or = [{ productName: rx }, { slug: rx }];
+    }
+
+    const products = await Product.find(query)
+      .select('productName slug images regularPrice discountPrice')
+      .sort({ createdAt: -1 })
+      .limit(lim)
+      .lean();
+
+    res.json({ success: true, data: products });
+  } catch (error) {
+    console.error('Admin search products error:', error);
+    res.status(500).json({ success: false, error: error.message || 'Failed to search products' });
+  }
+};
+
 module.exports = {
   createReview,
   getReviews,
@@ -1246,5 +1665,7 @@ module.exports = {
   uploadMedia,
   getReviewStats,
   toggleFeatured,
-  getFeaturedReviews
+  getFeaturedReviews,
+  adminCreateReview,
+  adminSearchProducts
 };

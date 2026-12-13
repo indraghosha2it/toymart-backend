@@ -124,63 +124,7 @@ const metaSettingsSchema = new mongoose.Schema({
   }]
 });
 
-// ============================================================
-// SUB VARIANT SCHEMA
-// ============================================================
-// const subVariantSchema = new mongoose.Schema({
-//   name: {
-//     type: String,
-//     required: true,
-//     trim: true
-//   },
-//   color: {
-//     type: String,
-//     default: ''
-//   },
-//   regularPrice: {
-//     type: Number,
-//     default: 0,
-//     min: [0, 'Price cannot be negative']
-//   },
-//   discountPrice: {
-//     type: Number,
-//     default: 0,
-//     min: [0, 'Discount price cannot be negative']
-//   },
-//   buyingPrice: {
-//     type: Number,
-//     default: 0,
-//     min: [0, 'Buying price cannot be negative']
-//   },
-//   packagingCost: {
-//     type: Number,
-//     default: 0,
-//     min: [0, 'Packaging cost cannot be negative']
-//   },
-//   deliveryCost: {
-//     type: Number,
-//     default: 0,
-//     min: [0, 'Delivery cost cannot be negative']
-//   },
-//   costPerItem: {
-//     type: Number,
-//     default: 0,
-//     min: [0, 'Cost per item cannot be negative']
-//   },
-//   stockQuantity: {
-//     type: Number,
-//     default: 0,
-//     min: [0, 'Stock quantity cannot be negative']
-//   },
-//   images: [{
-//     type: String,
-//     default: null
-//   }],
-//   imagePreviews: [{
-//     type: String,
-//     default: null
-//   }]
-// });
+
 
 // ============================================================
 // SUB VARIANT SCHEMA - FIXED with id field

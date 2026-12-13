@@ -42,6 +42,16 @@ const reviewSchema = new mongoose.Schema({
     required: true,
     trim: true
   },
+
+  relationship: {
+  type: String,
+  trim: true,
+  default: '',
+},
+profilePhoto: {
+  type: String,
+  default: '',
+},
   email: {
     type: String,
     lowercase: true,
@@ -150,7 +160,28 @@ const reviewSchema = new mongoose.Schema({
     repliedAt: {
       type: Date
     }
-  }
+  },
+  // Audit trail
+createdBy: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: 'User',
+  default: null,
+},
+creatorRole: {
+  type: String,
+  enum: ['customer', 'admin', 'super_admin', 'moderator', 'guest'],
+  default: 'customer',
+  index: true,
+},
+editedBy: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: 'User',
+  default: null,
+},
+editedAt: {
+  type: Date,
+  default: null,
+},
 }, {
   timestamps: true
 });
