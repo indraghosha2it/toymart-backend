@@ -49,8 +49,8 @@ exports.getRewardsOverview = async (req, res) => {
         { rewardPointsRedeemed: { $gt: 0 } },
       ],
     })
-      .select(
-        'orderNumber customerName rewardPointsEarned rewardPointsRedeemed rewardPointsDiscount status createdAt'
+            .select(
+        'orderNumber customerName userId rewardPointsEarned rewardPointsRedeemed rewardPointsDiscount status createdAt'
       )
       .populate('userId', 'contactPerson email')
       .sort({ createdAt: -1 })
@@ -75,6 +75,7 @@ exports.getRewardsOverview = async (req, res) => {
     }));
 
     // ---- Normalize orders ----
+      // ---- Normalize orders ----
     const ordersNormalized = orders.map((o) => ({
       _id: o._id,
       orderNumber: o.orderNumber,
@@ -83,6 +84,7 @@ exports.getRewardsOverview = async (req, res) => {
         o.userId?.contactPerson ||
         o.userId?.email ||
         '—',
+      customerEmail: o.userId?.email || '—',
       rewardPointsEarned: o.rewardPointsEarned || 0,
       rewardPointsRedeemed: o.rewardPointsRedeemed || 0,
       rewardPointsDiscount: o.rewardPointsDiscount || 0,

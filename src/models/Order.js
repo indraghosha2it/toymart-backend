@@ -514,6 +514,9 @@ const orderSchema = new mongoose.Schema({
     type: Number,
     default: 0
   },
+  rewardPointsEarned: { type: Number, default: 0 },
+  rewardPointsRedeemed: { type: Number, default: 0 },
+  rewardPointsDiscount: { type: Number, default: 0 },
   freeShipping: {
     type: Boolean,
     default: false

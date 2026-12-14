@@ -3,6 +3,8 @@ const Order = require('../models/Order');
 const Cart = require('../models/Cart');
 const Product = require('../models/Product');
 const Coupon = require('../models/Coupon');
+const User = require('../models/User');
+const { getRewardSettings } = require('../utils/rewardService');
 const OrderRestriction = require('../models/OrderRestriction');
 const { getCourierIntegration } = require('../lib/couriers/credentials');
 const { createCourierOrder, getCourierTracking } = require('../lib/couriers/factory');
@@ -12,6 +14,19 @@ const {
   sendOrderStatusUpdateEmail,
   sendPaymentStatusUpdateEmail
 } = require('../utils/orderEmailService');
+
+const creditDeliveredOrderRewards = async (order) => {
+  if (!order?.userId || !(order.rewardPointsEarned > 0)) return;
+  const rewardUser = await User.findById(order.userId);
+  const alreadyCredited = rewardUser?.rewardPointsHistory?.some(
+    (entry) => entry.orderId?.toString() === order._id.toString() && entry.type === 'earn'
+  );
+  if (rewardUser && !alreadyCredited) {
+    rewardUser.rewardPointsBalance = (Number(rewardUser.rewardPointsBalance) || 0) + order.rewardPointsEarned;
+    rewardUser.rewardPointsHistory.push({ type: 'earn', points: order.rewardPointsEarned, orderId: order._id, note: `Earned from delivered order ${order.orderNumber}` });
+    await rewardUser.save();
+  }
+};
 
 // ========== HELPER: GET ACCURATE DEVICE INFO ==========
 const getAccurateDeviceInfo = (req, clientDeviceInfo = {}) => {
@@ -629,6 +644,7 @@ const createOrder = async (req, res) => {
       customerInfo,
       couponCode,
       couponDiscount,
+      useRewardPoints = false,
       freeShipping,
       orderStatus = 'placed',
       saveOrder = true,
@@ -637,6 +653,30 @@ const createOrder = async (req, res) => {
     } = req.body;
 
     const userId = req.user?._id;
+
+    const rewardSettings = await getRewardSettings();
+    // Earn on the full merchandise subtotal, before coupons or point discounts; shipping is excluded.
+    const rewardEligibleSubtotal = Math.max(0, Number(subtotal) || 0);
+    let rewardPointsEarned = 0;
+    let rewardPointsRedeemed = 0;
+    let rewardPointsDiscount = 0;
+    let rewardUser = null;
+    if (rewardSettings.enabled && userId) {
+      rewardUser = await User.findById(userId);
+      if (rewardUser?.role === 'customer') {
+        rewardPointsEarned = Math.floor(rewardEligibleSubtotal * (Number(rewardSettings.purchaseRewardPercentage) || 0) / 100);
+        if (useRewardPoints) {
+          const balance = Number(rewardUser.rewardPointsBalance) || 0;
+          const minimum = Number(rewardSettings.minPointsForRedemption) || 0;
+          const pointsPerTk = Number(rewardSettings.pointsPerTk) || 100;
+          if (balance >= minimum && pointsPerTk > 0) {
+            const discountLimit = Math.min(rewardEligibleSubtotal, Number(rewardSettings.maxDiscountPerOrder) || 0);
+            rewardPointsDiscount = Math.min(Math.floor(balance / pointsPerTk), discountLimit);
+            rewardPointsRedeemed = rewardPointsDiscount * pointsPerTk;
+          }
+        }
+      }
+    }
     
     let sessionId = req.headers['x-session-id'] || 
                     req.cookies?.sessionId || 
@@ -1014,14 +1054,15 @@ const createOrder = async (req, res) => {
         },
         subtotal,
         shippingCost,
-        discount: discount || 0,
-        total,
+        discount: (Number(discount) || 0) + rewardPointsDiscount,
+        total: Math.max(0, Number(total) - rewardPointsDiscount),
         paymentMethod,
         paymentStatus: 'pending',
         orderStatus: 'placed',
          orderPlatform: orderPlatform || 'website',
         couponCode: couponCode || null,
         couponDiscount: couponDiscount || 0,
+        rewardPointsEarned, rewardPointsRedeemed, rewardPointsDiscount,
         freeShipping: freeShipping || false,
         orderDate: new Date(),
         deviceInfo: deviceInfo,
@@ -1056,8 +1097,8 @@ const createOrder = async (req, res) => {
       },
       subtotal,
       shippingCost,
-      discount: discount || 0,
-      total,
+      discount: (Number(discount) || 0) + rewardPointsDiscount,
+      total: Math.max(0, Number(total) - rewardPointsDiscount),
       paymentMethod,
       // paymentStatus: paymentMethod === 'cod' ? 'pending' : 'pending',
       // orderStatus: orderStatus === 'pending' ? 'placed' : orderStatus,
@@ -1075,6 +1116,7 @@ const createOrder = async (req, res) => {
       orderPlatform: orderPlatform || 'website', 
       couponCode: couponCode || null,
       couponDiscount: couponDiscount || 0,
+      rewardPointsEarned, rewardPointsRedeemed, rewardPointsDiscount,
       freeShipping: freeShipping || false,
       orderDate: new Date(),
       placedAt: new Date(),
@@ -1083,6 +1125,12 @@ const createOrder = async (req, res) => {
     });
 
     await order.save();
+
+    if (rewardUser && rewardPointsRedeemed > 0) {
+      rewardUser.rewardPointsBalance = Math.max(0, (Number(rewardUser.rewardPointsBalance) || 0) - rewardPointsRedeemed);
+      rewardUser.rewardPointsHistory.push({ type: 'redeem', points: rewardPointsRedeemed, orderId: order._id, note: `Redeemed on order ${order.orderNumber}` });
+      await rewardUser.save();
+    }
 
     console.log('✅ Order saved with orderNumber:', order.orderNumber);
     console.log('📊 Order items images (final):', order.items.map(item => ({
@@ -2828,6 +2876,14 @@ const updateOrderStatus = async (req, res) => {
 
     await order.save();
 
+    if (orderStatus === 'delivered' && oldStatus !== 'delivered') {
+      try {
+        await creditDeliveredOrderRewards(order);
+      } catch (rewardError) {
+        console.error('Credit delivered order reward points error:', rewardError);
+      }
+    }
+
     // ============================================================
     // EMAILS
     // ============================================================
@@ -4165,6 +4221,10 @@ const getOrderTracking = async (req, res) => {
       }
       
       await order.save();
+      if (courierStatus === 'delivered') {
+        try { await creditDeliveredOrderRewards(order); }
+        catch (rewardError) { console.error('Credit courier-delivered order reward points error:', rewardError); }
+      }
       console.log(`✅ Order ${order.orderNumber} status updated to ${courierStatus} in database`);
     } else if (!isValidStatus && courierStatus !== order.deliveryService.deliveryStatus) {
       console.log(`⚠️ Not updating order ${order.orderNumber} - invalid status '${courierStatus}' received from courier`);

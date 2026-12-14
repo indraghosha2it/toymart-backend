@@ -50,7 +50,7 @@ exports.getMyRewards = async (req, res) => {
       ],
     })
       .select(
-        'orderNumber items rewardPointsEarned rewardPointsRedeemed rewardPointsDiscount status createdAt'
+        'orderNumber items rewardPointsEarned rewardPointsRedeemed rewardPointsDiscount orderStatus createdAt'
       )
       .sort({ createdAt: -1 })
       .limit(100)
@@ -66,19 +66,19 @@ exports.getMyRewards = async (req, res) => {
       0
     );
     const totalPending = orders
-      .filter((o) => o.status !== 'delivered' && o.status !== 'cancelled')
+      .filter((o) => o.orderStatus !== 'delivered' && o.orderStatus !== 'cancelled')
       .reduce((sum, o) => sum + (o.rewardPointsEarned || 0), 0);
 
     // Normalize orders for the UI
     const normalizedOrders = orders.map((o) => ({
       _id: o._id,
       orderNumber: o.orderNumber,
-      status: o.status || 'pending',
+      status: o.orderStatus || 'pending',
       createdAt: o.createdAt,
       orderPoints: o.rewardPointsEarned || 0,
       rewardPointsRedeemed: o.rewardPointsRedeemed || 0,
       rewardPointsDiscount: o.rewardPointsDiscount || 0,
-      credited: o.status === 'delivered' && (o.rewardPointsEarned || 0) > 0,
+      credited: o.orderStatus === 'delivered' && (o.rewardPointsEarned || 0) > 0,
       items: (o.items || []).map((it) => ({
         title: it.title || it.productName || it.name || 'Item',
         quantity: it.quantity || 1,
@@ -106,5 +106,27 @@ exports.getMyRewards = async (req, res) => {
       success: false,
       error: error.message || 'Failed to load rewards',
     });
+  }
+};
+
+// Public checkout configuration: the projected earning rate is visible to guests too.
+exports.getRewardCheckoutSettings = async (_req, res) => {
+  try {
+    const settings = await RewardSettings.findOne().lean() || {
+      enabled: true, purchaseRewardPercentage: 2, pointsPerTk: 100,
+      minPointsForRedemption: 100, maxDiscountPerOrder: 200,
+    };
+    res.json({ success: true, data: {
+      enabled: !!settings.enabled,
+      purchaseRewardPercentage: Number(settings.purchaseRewardPercentage) || 0,
+      pointsPerTk: Number(settings.pointsPerTk) || 100,
+      minPointsForRedemption: Number(settings.minPointsForRedemption) || 0,
+      maxDiscountPerOrder: Number(settings.maxDiscountPerOrder) || 0,
+      registrationPointsEnabled: !!settings.registrationPointsEnabled,
+      registrationPoints: settings.registrationPointsEnabled ? (Number(settings.registrationPoints) || 0) : 0,
+    }});
+  } catch (error) {
+    console.error('getRewardCheckoutSettings error:', error);
+    res.status(500).json({ success: false, error: 'Failed to load reward settings' });
   }
 };
