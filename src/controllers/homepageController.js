@@ -495,7 +495,7 @@ const getPublicHomepage = async (req, res) => {
         category: section.categoryId,
         isActive: true
       })
-        .select('productName brand images regularPrice discountPrice stockQuantity tags rating reviewStats slug unit stockAlertQuantity')
+        .select('productName brand images regularPrice discountPrice stockQuantity tags rating reviewStats slug unit stockAlertQuantity hasVariants variantTypes')
         .populate('category', 'name slug')
         .populate('tags', 'name image')
         .sort({ createdAt: -1 })
@@ -516,7 +516,7 @@ const getPublicHomepage = async (req, res) => {
         _id: { $in: productIds },
         isActive: true
       })
-        .select('productName brand images regularPrice discountPrice stockQuantity tags rating reviewStats slug unit stockAlertQuantity')
+        .select('productName brand images regularPrice discountPrice stockQuantity tags rating reviewStats slug unit stockAlertQuantity hasVariants variantTypes')
         .populate('category', 'name slug')
         .populate('tags', 'name image')
         .lean();

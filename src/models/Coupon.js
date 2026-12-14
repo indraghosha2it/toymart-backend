@@ -71,6 +71,11 @@ const couponSchema = new mongoose.Schema({
     default: 0,
     min: [0, 'Discount value cannot be negative']
   },
+  discountCap: {
+    type: Number,
+    default: null,
+    min: [0, 'Discount cap cannot be negative']
+  },
   minimumOrderAmount: {
     type: Number,
     default: 0,
@@ -190,7 +195,10 @@ couponSchema.methods.calculateDiscount = function(cartSubtotal) {
   
   if (this.discountType === 'percentage') {
     const discount = (cartSubtotal * this.discountValue) / 100;
-    return { discount: Math.min(discount, cartSubtotal), isValid: true };
+    const cappedDiscount = this.discountCap > 0
+      ? Math.min(discount, this.discountCap)
+      : discount;
+    return { discount: Math.min(cappedDiscount, cartSubtotal), isValid: true };
   } 
   else if (this.discountType === 'fixed') {
     const discount = Math.min(this.discountValue, cartSubtotal);

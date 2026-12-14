@@ -19,6 +19,7 @@ const createCoupon = async (req, res) => {
       couponCode,
       discountType,
       discountValue,
+      discountCap,
       minimumOrderAmount,
       maxTotalUses,
       maxUsesPerUser,
@@ -94,6 +95,7 @@ const createCoupon = async (req, res) => {
       couponCode: couponCode.toUpperCase().trim(),
       discountType,
       discountValue: discountType !== 'free_shipping' ? Number(discountValue) : 0,
+      discountCap: discountType === 'percentage' && Number(discountCap) > 0 ? Number(discountCap) : null,
       minimumOrderAmount: minimumOrderAmount || 0,
       maxTotalUses: maxTotalUses || null,
       maxUsesPerUser: maxUsesPerUser || 1,
@@ -286,6 +288,7 @@ const updateCoupon = async (req, res) => {
       couponCode,
       discountType,
       discountValue,
+      discountCap,
       minimumOrderAmount,
       maxTotalUses,
       maxUsesPerUser,
@@ -335,6 +338,11 @@ const updateCoupon = async (req, res) => {
     if (description !== undefined) coupon.description = description;
     if (discountType !== undefined) coupon.discountType = discountType;
     if (discountValue !== undefined) coupon.discountValue = Number(discountValue);
+    if (discountCap !== undefined || (discountType !== undefined && discountType !== 'percentage')) {
+      coupon.discountCap = discountType === 'fixed' || discountType === 'free_shipping' || discountCap === '' || Number(discountCap) <= 0
+        ? null
+        : Number(discountCap);
+    }
     if (minimumOrderAmount !== undefined) coupon.minimumOrderAmount = minimumOrderAmount;
     if (maxTotalUses !== undefined) coupon.maxTotalUses = maxTotalUses || null;
     if (maxUsesPerUser !== undefined) coupon.maxUsesPerUser = maxUsesPerUser;
@@ -496,6 +504,7 @@ const validateCoupon = async (req, res) => {
         couponCode: coupon.couponCode,
         discountType: coupon.discountType,
         discountValue: coupon.discountValue,
+        discountCap: coupon.discountCap,
         discountAmount: discountResult.discount,
         freeShipping: discountResult.freeShipping || false,
         minimumOrderAmount: coupon.minimumOrderAmount,
