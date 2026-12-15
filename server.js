@@ -14,6 +14,7 @@ dotenv.config();
 const authRoutes = require('./src/routes/authRoutes');
 const adminRoutes = require('./src/routes/adminRoutes');
 const categoryRoutes = require('./src/routes/categoryRoutes');
+const animeCategoryRoutes = require('./src/routes/animeCategoryRoutes');
 const productRoutes = require('./src/routes/productRoutes');
 const bannerRoutes = require('./src/routes/bannerRoutes');
 const uploadRoutes = require('./src/routes/uploadRoutes');
@@ -239,6 +240,7 @@ app.use('/api/categories', (req, res, next) => {
   }
   cacheControl(300)(req, res, next);
 }, categoryRoutes);
+app.use('/api/anime-categories', animeCategoryRoutes);
 app.use('/api/products', cacheControl(60), productRoutes);
 
 // Brand Routes with cache

@@ -130,6 +130,7 @@ const updateEmbeddedProductInCategory = async (categoryId, productId, updateData
           'products.$.showOnBanner': updateData.showOnBanner,
           'products.$.comingSoon': updateData.comingSoon,
           'products.$.animatedFigure': updateData.animatedFigure,
+          'products.$.animeCategory': updateData.animeCategory,
           'products.$.isActive': updateData.isActive,
           'products.$.rating': updateData.rating,
           'products.$.additionalInfo': updateData.additionalInfo,
@@ -188,6 +189,7 @@ const createProduct = async (req, res) => {
       showOnBanner,
       comingSoon,
       animatedFigure,
+      animeCategory,
       isActive,
       rating,
       additionalInfo,
@@ -211,6 +213,20 @@ const createProduct = async (req, res) => {
         success: false,
         error: 'Permission denied. Only super admins, admins, and moderators can create products.'
       });
+    }
+
+    const isAnimatedFigure = animatedFigure === true || animatedFigure === 'true';
+    let animeCategoryId = null;
+    if (isAnimatedFigure && animeCategory) {
+      if (!mongoose.Types.ObjectId.isValid(animeCategory)) {
+        return res.status(400).json({ success: false, error: 'Invalid anime category' });
+      }
+      const AnimeCategory = require('../models/AnimeCategory');
+      const animeCategoryDoc = await AnimeCategory.findById(animeCategory);
+      if (!animeCategoryDoc || !animeCategoryDoc.isActive) {
+        return res.status(400).json({ success: false, error: 'Invalid anime category' });
+      }
+      animeCategoryId = animeCategoryDoc._id;
     }
 
     // ============================================
@@ -536,7 +552,8 @@ const createProduct = async (req, res) => {
       isFeatured: isFeatured || false,
       showOnBanner: showOnBanner || false,
       comingSoon: comingSoon || false,
-      animatedFigure: animatedFigure || false,
+      animatedFigure: isAnimatedFigure,
+      animeCategory: animeCategoryId,
       isActive: isActive !== undefined ? isActive : true,
       rating: rating || 0,
       additionalInfo: processedAdditionalInfo,
@@ -594,6 +611,7 @@ const createProduct = async (req, res) => {
       showOnBanner: product.showOnBanner,
       comingSoon: product.comingSoon || false,
       animatedFigure: product.animatedFigure || false,
+      animeCategory: product.animeCategory || null,
       isActive: product.isActive,
       rating: product.rating,
       additionalInfo: processedAdditionalInfo,
@@ -890,7 +908,7 @@ const getProducts = async (req, res) => {
     const limitNum = parseInt(limit);
 
     const products = await Product.find(query)
-      .select('productName slug regularPrice discountPrice images rating stockQuantity unit tags brand category subcategory childSubcategory createdAt fullDescription shortDescription hasVariants variantTypes addOnes comingSoon animatedFigure isActive')
+      .select('productName slug regularPrice discountPrice images rating stockQuantity unit tags brand category subcategory childSubcategory createdAt fullDescription shortDescription hasVariants variantTypes addOnes comingSoon animatedFigure animeCategory isActive')
       .populate({
         path: 'category',
         select: 'name slug'
@@ -1070,6 +1088,7 @@ const getAdminProducts = async (req, res) => {
     const [products, total] = await Promise.all([
       Product.find(query)
         .populate('category', 'name slug')
+        .populate('animeCategory', 'name image')
         .populate('tags', 'name image')
         .sort(sortOption)
         .skip(skip)
@@ -1106,6 +1125,7 @@ const getProductById = async (req, res) => {
 
     const product = await Product.findOne(query)
       .populate('category', 'name slug')
+      .populate('animeCategory', 'name image')
       .populate('tags', 'name image')
       .populate('createdBy', 'name email role')
       .populate('updatedBy', 'name email role')
@@ -1146,7 +1166,7 @@ const getProductById = async (req, res) => {
       .limit(8)
       .populate('category', 'name slug')
       .populate('tags', 'name image')
-      .select('productName slug regularPrice discountPrice images rating stockQuantity tags category categoryName subcategoryName childSubcategoryName brand unit hasVariants variantTypes comingSoon animatedFigure');
+      .select('productName slug regularPrice discountPrice images rating stockQuantity tags category categoryName subcategoryName childSubcategoryName brand unit hasVariants variantTypes comingSoon animatedFigure animeCategory');
 
     // ✅ Convert to plain object and add barcode image
     const productObj = product.toObject();
@@ -1937,6 +1957,7 @@ const updateProduct = async (req, res) => {
       showOnBanner,
       comingSoon,
       animatedFigure,
+      animeCategory,
       isActive,
       rating,
       additionalInfo,
@@ -1972,6 +1993,28 @@ const updateProduct = async (req, res) => {
 
     const calculatedCostPerItem =
       finalBuyingPrice + finalPackagingCost + finalDeliveryCost;
+
+    const isAnimatedFigure = animatedFigure === undefined
+      ? product.animatedFigure
+      : animatedFigure === true || animatedFigure === 'true';
+    let animeCategoryId = product.animeCategory;
+    if (!isAnimatedFigure) {
+      animeCategoryId = null;
+    } else if (animeCategory !== undefined) {
+      if (animeCategory) {
+        if (!mongoose.Types.ObjectId.isValid(animeCategory)) {
+          return res.status(400).json({ success: false, error: 'Invalid anime category' });
+        }
+        const AnimeCategory = require('../models/AnimeCategory');
+        const animeCategoryDoc = await AnimeCategory.findById(animeCategory);
+        if (!animeCategoryDoc || !animeCategoryDoc.isActive) {
+          return res.status(400).json({ success: false, error: 'Invalid anime category' });
+        }
+        animeCategoryId = animeCategoryDoc._id;
+      } else {
+        animeCategoryId = null;
+      }
+    }
 
     let finalSlug = product.slug;
     if (slug !== undefined && slug !== product.slug) {
@@ -2285,7 +2328,8 @@ const updateProduct = async (req, res) => {
     if (isFeatured !== undefined) product.isFeatured = isFeatured;
     if (showOnBanner !== undefined) product.showOnBanner = showOnBanner;
     if (comingSoon !== undefined) product.comingSoon = comingSoon;
-    if (animatedFigure !== undefined) product.animatedFigure = animatedFigure;
+    if (animatedFigure !== undefined) product.animatedFigure = isAnimatedFigure;
+    product.animeCategory = animeCategoryId;
     if (isActive !== undefined) product.isActive = isActive;
     if (rating !== undefined) product.rating = rating;
     if (additionalInfo) product.additionalInfo = processedAdditionalInfo;
@@ -2491,6 +2535,7 @@ const updateProduct = async (req, res) => {
       showOnBanner: product.showOnBanner,
       comingSoon: product.comingSoon || false,
       animatedFigure: product.animatedFigure || false,
+      animeCategory: product.animeCategory || null,
       isActive: product.isActive,
       rating: product.rating,
       additionalInfo: processedAdditionalInfo,
@@ -2802,7 +2847,7 @@ const getFeaturedProducts = async (req, res) => {
       isActive: true
     })
       .limit(parseInt(limit))
-      .select('productName slug regularPrice discountPrice images rating unit tags hasVariants variantTypes addOnes comingSoon animatedFigure');
+      .select('productName slug regularPrice discountPrice images rating unit tags hasVariants variantTypes addOnes comingSoon animatedFigure animeCategory');
 
     res.json({
       success: true,
@@ -2830,7 +2875,7 @@ const getBannerProducts = async (req, res) => {
       isActive: true
     })
       .limit(parseInt(limit))
-      .select('productName slug regularPrice discountPrice images rating unit tags hasVariants variantTypes addOnes comingSoon animatedFigure');
+      .select('productName slug regularPrice discountPrice images rating unit tags hasVariants variantTypes addOnes comingSoon animatedFigure animeCategory');
 
     res.json({
       success: true,
@@ -2860,7 +2905,7 @@ const getFlashSaleProducts = async (req, res) => {
     })
       .populate('category', 'name slug')
       .limit(parseInt(limit))
-      .select('productName slug regularPrice discountPrice images rating stockQuantity category unit tags hasVariants variantTypes addOnes comingSoon animatedFigure');
+      .select('productName slug regularPrice discountPrice images rating stockQuantity category unit tags hasVariants variantTypes addOnes comingSoon animatedFigure animeCategory');
 
     res.json({
       success: true,
@@ -2886,7 +2931,7 @@ const getTrendingProducts = async (req, res) => {
     const products = await Product.find({ isActive: true })
       .sort({ purchaseCount: -1, views: -1 })
       .limit(parseInt(limit))
-      .select('productName slug regularPrice discountPrice images rating purchaseCount unit tags hasVariants variantTypes addOnes comingSoon animatedFigure');
+      .select('productName slug regularPrice discountPrice images rating purchaseCount unit tags hasVariants variantTypes addOnes comingSoon animatedFigure animeCategory');
 
     res.json({
       success: true,
@@ -2916,7 +2961,7 @@ const getComingSoonProducts = async (req, res) => {
       .populate('category', 'name slug')
       .populate('tags', 'name image')
       .limit(parseInt(limit))
-      .select('productName slug regularPrice discountPrice images rating unit tags hasVariants variantTypes comingSoon animatedFigure category');
+      .select('productName slug regularPrice discountPrice images rating unit tags hasVariants variantTypes comingSoon animatedFigure animeCategory category');
 
     res.json({
       success: true,
@@ -3295,6 +3340,7 @@ const duplicateProduct = async (req, res) => {
       showOnBanner: sourceProduct.showOnBanner || false,
       comingSoon: sourceProduct.comingSoon || false,
       animatedFigure: sourceProduct.animatedFigure || false,
+      animeCategory: sourceProduct.animeCategory || null,
       isActive: false, // ✅ New duplicate starts INACTIVE (safe default)
 
       // Rating
@@ -3360,6 +3406,7 @@ const duplicateProduct = async (req, res) => {
       showOnBanner: newProduct.showOnBanner,
       comingSoon: newProduct.comingSoon,
       animatedFigure: newProduct.animatedFigure,
+      animeCategory: newProduct.animeCategory,
       isActive: newProduct.isActive,
       rating: newProduct.rating,
       additionalInfo: newProduct.additionalInfo,

@@ -76,6 +76,15 @@ const categoryStorage = new CloudinaryStorage({
   }
 });
 
+const animeCategoryStorage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: {
+    folder: 'anime-categories',
+    allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
+    transformation: [{ width: 500, height: 500, crop: 'limit' }]
+  }
+});
+
 // Storage for products (new)
 const productStorage = new CloudinaryStorage({
   cloudinary: cloudinary,
@@ -111,6 +120,24 @@ const upload = multer({
     } else {
       cb(new Error('Only image files (jpeg, jpg, png, webp) are allowed'));
     }
+  }
+});
+
+const uploadAnimeCategory = multer({
+  storage: animeCategoryStorage,
+  limits: {
+    fileSize: 5 * 1024 * 1024
+  },
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = /jpeg|jpg|png|webp/;
+    const extname = allowedTypes.test(file.originalname.toLowerCase());
+    const mimetype = allowedTypes.test(file.mimetype);
+
+    if (mimetype && extname) {
+      return cb(null, true);
+    }
+
+    cb(new Error('Only image files (jpeg, jpg, png, webp) are allowed'));
   }
 });
 
@@ -207,6 +234,7 @@ const extractPublicIdFromUrl = (url) => {
 module.exports = { 
   cloudinary, 
   upload, 
+  uploadAnimeCategory,
   uploadProduct,
   uploadBannerSale,
   uploadMultiple,

@@ -160,6 +160,11 @@ const embeddedProductSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  animeCategory: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'AnimeCategory',
+    default: null
+  },
   rating: {
     type: Number,
     default: 0,

@@ -536,6 +536,11 @@ const productSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  animeCategory: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'AnimeCategory',
+    default: null
+  },
 
   // Rating
   rating: {
