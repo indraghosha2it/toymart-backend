@@ -532,6 +532,10 @@ const productSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  animatedFigure: {
+    type: Boolean,
+    default: false
+  },
 
   // Rating
   rating: {

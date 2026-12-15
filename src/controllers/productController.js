@@ -129,6 +129,7 @@ const updateEmbeddedProductInCategory = async (categoryId, productId, updateData
           'products.$.isFeatured': updateData.isFeatured,
           'products.$.showOnBanner': updateData.showOnBanner,
           'products.$.comingSoon': updateData.comingSoon,
+          'products.$.animatedFigure': updateData.animatedFigure,
           'products.$.isActive': updateData.isActive,
           'products.$.rating': updateData.rating,
           'products.$.additionalInfo': updateData.additionalInfo,
@@ -186,6 +187,7 @@ const createProduct = async (req, res) => {
       isFeatured,
       showOnBanner,
       comingSoon,
+      animatedFigure,
       isActive,
       rating,
       additionalInfo,
@@ -534,6 +536,7 @@ const createProduct = async (req, res) => {
       isFeatured: isFeatured || false,
       showOnBanner: showOnBanner || false,
       comingSoon: comingSoon || false,
+      animatedFigure: animatedFigure || false,
       isActive: isActive !== undefined ? isActive : true,
       rating: rating || 0,
       additionalInfo: processedAdditionalInfo,
@@ -590,6 +593,7 @@ const createProduct = async (req, res) => {
       isFeatured: product.isFeatured,
       showOnBanner: product.showOnBanner,
       comingSoon: product.comingSoon || false,
+      animatedFigure: product.animatedFigure || false,
       isActive: product.isActive,
       rating: product.rating,
       additionalInfo: processedAdditionalInfo,
@@ -886,7 +890,7 @@ const getProducts = async (req, res) => {
     const limitNum = parseInt(limit);
 
     const products = await Product.find(query)
-      .select('productName slug regularPrice discountPrice images rating stockQuantity unit tags brand category subcategory childSubcategory createdAt fullDescription shortDescription hasVariants variantTypes addOnes comingSoon isActive')
+      .select('productName slug regularPrice discountPrice images rating stockQuantity unit tags brand category subcategory childSubcategory createdAt fullDescription shortDescription hasVariants variantTypes addOnes comingSoon animatedFigure isActive')
       .populate({
         path: 'category',
         select: 'name slug'
@@ -1142,7 +1146,7 @@ const getProductById = async (req, res) => {
       .limit(8)
       .populate('category', 'name slug')
       .populate('tags', 'name image')
-      .select('productName slug regularPrice discountPrice images rating stockQuantity tags category categoryName subcategoryName childSubcategoryName brand unit hasVariants variantTypes comingSoon');
+      .select('productName slug regularPrice discountPrice images rating stockQuantity tags category categoryName subcategoryName childSubcategoryName brand unit hasVariants variantTypes comingSoon animatedFigure');
 
     // ✅ Convert to plain object and add barcode image
     const productObj = product.toObject();
@@ -1932,6 +1936,7 @@ const updateProduct = async (req, res) => {
       isFeatured,
       showOnBanner,
       comingSoon,
+      animatedFigure,
       isActive,
       rating,
       additionalInfo,
@@ -2280,6 +2285,7 @@ const updateProduct = async (req, res) => {
     if (isFeatured !== undefined) product.isFeatured = isFeatured;
     if (showOnBanner !== undefined) product.showOnBanner = showOnBanner;
     if (comingSoon !== undefined) product.comingSoon = comingSoon;
+    if (animatedFigure !== undefined) product.animatedFigure = animatedFigure;
     if (isActive !== undefined) product.isActive = isActive;
     if (rating !== undefined) product.rating = rating;
     if (additionalInfo) product.additionalInfo = processedAdditionalInfo;
@@ -2484,6 +2490,7 @@ const updateProduct = async (req, res) => {
       isFeatured: product.isFeatured,
       showOnBanner: product.showOnBanner,
       comingSoon: product.comingSoon || false,
+      animatedFigure: product.animatedFigure || false,
       isActive: product.isActive,
       rating: product.rating,
       additionalInfo: processedAdditionalInfo,
@@ -2795,7 +2802,7 @@ const getFeaturedProducts = async (req, res) => {
       isActive: true
     })
       .limit(parseInt(limit))
-      .select('productName slug regularPrice discountPrice images rating unit tags hasVariants variantTypes addOnes comingSoon');
+      .select('productName slug regularPrice discountPrice images rating unit tags hasVariants variantTypes addOnes comingSoon animatedFigure');
 
     res.json({
       success: true,
@@ -2823,7 +2830,7 @@ const getBannerProducts = async (req, res) => {
       isActive: true
     })
       .limit(parseInt(limit))
-      .select('productName slug regularPrice discountPrice images rating unit tags hasVariants variantTypes addOnes comingSoon');
+      .select('productName slug regularPrice discountPrice images rating unit tags hasVariants variantTypes addOnes comingSoon animatedFigure');
 
     res.json({
       success: true,
@@ -2853,7 +2860,7 @@ const getFlashSaleProducts = async (req, res) => {
     })
       .populate('category', 'name slug')
       .limit(parseInt(limit))
-      .select('productName slug regularPrice discountPrice images rating stockQuantity category unit tags hasVariants variantTypes addOnes comingSoon');
+      .select('productName slug regularPrice discountPrice images rating stockQuantity category unit tags hasVariants variantTypes addOnes comingSoon animatedFigure');
 
     res.json({
       success: true,
@@ -2879,7 +2886,7 @@ const getTrendingProducts = async (req, res) => {
     const products = await Product.find({ isActive: true })
       .sort({ purchaseCount: -1, views: -1 })
       .limit(parseInt(limit))
-      .select('productName slug regularPrice discountPrice images rating purchaseCount unit tags hasVariants variantTypes addOnes comingSoon');
+      .select('productName slug regularPrice discountPrice images rating purchaseCount unit tags hasVariants variantTypes addOnes comingSoon animatedFigure');
 
     res.json({
       success: true,
@@ -2909,7 +2916,7 @@ const getComingSoonProducts = async (req, res) => {
       .populate('category', 'name slug')
       .populate('tags', 'name image')
       .limit(parseInt(limit))
-      .select('productName slug regularPrice discountPrice images rating unit tags hasVariants variantTypes comingSoon category');
+      .select('productName slug regularPrice discountPrice images rating unit tags hasVariants variantTypes comingSoon animatedFigure category');
 
     res.json({
       success: true,
@@ -3287,6 +3294,7 @@ const duplicateProduct = async (req, res) => {
       isFeatured: sourceProduct.isFeatured || false,
       showOnBanner: sourceProduct.showOnBanner || false,
       comingSoon: sourceProduct.comingSoon || false,
+      animatedFigure: sourceProduct.animatedFigure || false,
       isActive: false, // ✅ New duplicate starts INACTIVE (safe default)
 
       // Rating
@@ -3351,6 +3359,7 @@ const duplicateProduct = async (req, res) => {
       isFeatured: newProduct.isFeatured,
       showOnBanner: newProduct.showOnBanner,
       comingSoon: newProduct.comingSoon,
+      animatedFigure: newProduct.animatedFigure,
       isActive: newProduct.isActive,
       rating: newProduct.rating,
       additionalInfo: newProduct.additionalInfo,

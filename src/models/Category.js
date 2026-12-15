@@ -156,6 +156,10 @@ const embeddedProductSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  animatedFigure: {
+    type: Boolean,
+    default: false
+  },
   rating: {
     type: Number,
     default: 0,
