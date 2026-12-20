@@ -70,6 +70,7 @@ const saleBannerRoutes = require('./src/routes/saleBannerRoutes');
 const videoReviewRoutes = require('./src/routes/videoReviewRoutes');
 const adminRewardRoutes = require('./src/routes/adminRewardRoutes');
 const userRewardRoutes = require('./src/routes/userRewardRoutes');
+const actionFigureHomepageRoutes = require('./src/routes/actionFigureHomepageRoutes');
 
 
 
@@ -359,6 +360,8 @@ app.use('/api/videos', videoRoutes);
 app.use('/api/admin/rewards', adminRewardRoutes);
 
 app.use('/api/user', userRewardRoutes);
+app.use('/api/action-figure/homepage', actionFigureHomepageRoutes);
+
 
 
 // Add with other route usage

@@ -971,7 +971,8 @@ const getAdminProducts = async (req, res) => {
       minRating,
       minStock,
       maxStock,
-      isActive
+      isActive,
+      isAnime
     } = req.query;
 
     let query = {};
@@ -980,6 +981,31 @@ const getAdminProducts = async (req, res) => {
       query.isActive = true;
     } else if (isActive === 'false') {
       query.isActive = false;
+    }
+
+        // Anime figure filter — matches any of the common field names
+    if (isAnime === 'true') {
+      query.$and = query.$and || [];
+      query.$and.push({
+        $or: [
+          { isAnime: true },
+          { animeFigure: true },
+          { isAnimeFigure: true },
+          { animatedFigure: true },
+          { animeCategory: { $exists: true, $ne: null } }
+        ]
+      });
+    } else if (isAnime === 'false') {
+      query.$and = query.$and || [];
+      query.$and.push({
+        $nor: [
+          { isAnime: true },
+          { animeFigure: true },
+          { isAnimeFigure: true },
+          { animatedFigure: true },
+          { animeCategory: { $exists: true, $ne: null } }
+        ]
+      });
     }
 
     if (category) {
