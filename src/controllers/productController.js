@@ -723,6 +723,231 @@ const createProduct = async (req, res) => {
 // ============================================================
 // GET PRODUCTS (PUBLIC)
 // ============================================================
+// const getProducts = async (req, res) => {
+//   try {
+//     const {
+//       page = 1,
+//       limit = 12,
+//       category,
+//       subcategory,
+//       childSubcategory,
+//       brand,
+//       minPrice,
+//       maxPrice,
+//       tags,
+//       isFeatured,
+//       showOnBanner,
+//       comingSoon,
+//       unit,
+//       search,
+//       sort = '-createdAt',
+//       minRating,
+//       minStock,
+//       maxStock,
+//       isActive,
+//       ageGroup,
+      
+//     } = req.query;
+
+//     let query = {};
+
+//     if (isActive === 'false') {
+//       query.isActive = false;
+//     } else {
+//       query.isActive = true;
+//     }
+
+//     if (category) {
+//       query.category = category;
+//     }
+
+//     if (subcategory) {
+//       query.subcategory = subcategory;
+//     }
+
+//     if (childSubcategory) {
+//       query.childSubcategory = childSubcategory;
+//     }
+
+//     if (ageGroup) {
+//   const ageGroups = String(ageGroup)
+//     .split(',')
+//     .map((a) => a.trim())
+//     .filter(Boolean);
+
+//   if (ageGroups.length === 1) {
+//     query.ageGroup = ageGroups[0];
+//   } else if (ageGroups.length > 1) {
+//     query.ageGroup = { $in: ageGroups };
+//   }
+// }
+
+//     if (brand) {
+//       if (typeof brand === 'string' && !brand.match(/^[0-9a-fA-F]{24}$/)) {
+//         query.brand = { $regex: brand, $options: 'i' };
+//       } else {
+//         query.brand = brand;
+//       }
+//     }
+
+//     if (minPrice || maxPrice) {
+//       query.$or = [
+//         { regularPrice: {} },
+//         { discountPrice: {} }
+//       ];
+//       if (minPrice) {
+//         query.$or[0].regularPrice.$gte = parseFloat(minPrice);
+//         query.$or[1].discountPrice.$gte = parseFloat(minPrice);
+//       }
+//       if (maxPrice) {
+//         query.$or[0].regularPrice.$lte = parseFloat(maxPrice);
+//         query.$or[1].discountPrice.$lte = parseFloat(maxPrice);
+//       }
+//     }
+
+//     // if (tags) {
+//     //   const tagArray = Array.isArray(tags) ? tags : [tags];
+//     //   query.tags = { $in: tagArray };
+//     // }
+
+//     if (tags) {
+//   const rawTags = Array.isArray(tags) ? tags : [tags];
+
+//   // Split: valid ObjectIds go straight to query,
+//   // non-ObjectIds are treated as slugs and resolved to IDs
+//   const objectIds = [];
+//   const slugs = [];
+
+//   rawTags.forEach((t) => {
+//     if (mongoose.Types.ObjectId.isValid(t)) {
+//       objectIds.push(t);
+//     } else if (typeof t === 'string' && t.trim()) {
+//       slugs.push(t.trim());
+//     }
+//   });
+
+//   // Resolve slugs → tag ObjectIds
+//   if (slugs.length > 0) {
+//     const Tag = require('../models/Tag');
+//     const slugTags = await Tag.find({
+//       slug: { $in: slugs.map(s => s.toLowerCase()) },
+//       isActive: true,
+//     }).select('_id');
+
+//     slugTags.forEach(t => objectIds.push(t._id.toString()));
+//   }
+
+//   query.tags = { $in: objectIds };
+// }
+
+//     if (isFeatured === 'true') {
+//       query.isFeatured = true;
+//     }
+
+//     if (showOnBanner === 'true') {
+//       query.showOnBanner = true;
+//     }
+
+//     if (comingSoon === 'true') {
+//       query.comingSoon = true;
+//     } else if (comingSoon === 'false') {
+//       query.comingSoon = false;
+//     }
+
+//     if (unit) {
+//       query.unit = unit;
+//     }
+
+//     if (minRating) {
+//       query.rating = { $gte: parseFloat(minRating) };
+//     }
+
+//     if (minStock) {
+//       query.stockQuantity = { $gte: parseFloat(minStock) };
+//     }
+//     if (maxStock) {
+//       query.stockQuantity = { ...query.stockQuantity, $lte: parseFloat(maxStock) };
+//     }
+
+//     if (search && search.trim()) {
+//       const searchTerm = search.trim();
+//       const searchRegex = new RegExp(searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+//       query.$or = [
+//         { productName: searchRegex },
+//         { brand: searchRegex },
+//         { fullDescription: searchRegex },
+//         { skuCode: searchRegex },
+//         { barcode: searchRegex }
+//       ];
+//     }
+
+//     let sortOption = {};
+//     switch (sort) {
+//       case 'price_asc':
+//         sortOption = { regularPrice: 1 };
+//         break;
+//       case 'price_desc':
+//         sortOption = { regularPrice: -1 };
+//         break;
+//       case 'rating_desc':
+//         sortOption = { rating: -1 };
+//         break;
+//       case 'name_asc':
+//         sortOption = { productName: 1 };
+//         break;
+//       case 'newest':
+//         sortOption = { createdAt: -1 };
+//         break;
+//       case 'popular':
+//         sortOption = { purchaseCount: -1 };
+//         break;
+//       default:
+//         sortOption = { createdAt: -1 };
+//     }
+
+//     const skip = (parseInt(page) - 1) * parseInt(limit);
+//     const limitNum = parseInt(limit);
+
+//     const products = await Product.find(query)
+//       .select('productName slug regularPrice discountPrice images rating stockQuantity unit tags brand category subcategory childSubcategory createdAt fullDescription shortDescription hasVariants variantTypes addOnes comingSoon animatedFigure animeCategory isActive')
+//       .populate({
+//         path: 'category',
+//         select: 'name slug'
+//       })
+//       .populate({
+//         path: 'tags',
+//         select: 'name image'
+//       })
+//       .sort(sortOption)
+//       .skip(skip)
+//       .limit(limitNum)
+//       .lean({
+//         virtuals: true,
+//         getters: true
+//       });
+
+//     const total = await Product.countDocuments(query);
+
+//     res.json({
+//       success: true,
+//       data: products,
+//       pagination: {
+//         total,
+//         page: parseInt(page),
+//         pages: Math.ceil(total / limitNum),
+//         limit: limitNum
+//       }
+//     });
+
+//   } catch (error) {
+//     console.error('Get products error:', error);
+//     res.status(500).json({
+//       success: false,
+//       error: error.message || 'Server error while fetching products'
+//     });
+//   }
+// };
+
 const getProducts = async (req, res) => {
   try {
     const {
@@ -746,6 +971,7 @@ const getProducts = async (req, res) => {
       maxStock,
       isActive,
       ageGroup,
+      promotion,              // ← NEW
     } = req.query;
 
     let query = {};
@@ -754,6 +980,11 @@ const getProducts = async (req, res) => {
       query.isActive = false;
     } else {
       query.isActive = true;
+    }
+
+    // ── PROMOTION FILTER (new) ──────────────────────────────
+    if (promotion) {
+      query.promotion = promotion;
     }
 
     if (category) {
@@ -769,17 +1000,17 @@ const getProducts = async (req, res) => {
     }
 
     if (ageGroup) {
-  const ageGroups = String(ageGroup)
-    .split(',')
-    .map((a) => a.trim())
-    .filter(Boolean);
+      const ageGroups = String(ageGroup)
+        .split(',')
+        .map((a) => a.trim())
+        .filter(Boolean);
 
-  if (ageGroups.length === 1) {
-    query.ageGroup = ageGroups[0];
-  } else if (ageGroups.length > 1) {
-    query.ageGroup = { $in: ageGroups };
-  }
-}
+      if (ageGroups.length === 1) {
+        query.ageGroup = ageGroups[0];
+      } else if (ageGroups.length > 1) {
+        query.ageGroup = { $in: ageGroups };
+      }
+    }
 
     if (brand) {
       if (typeof brand === 'string' && !brand.match(/^[0-9a-fA-F]{24}$/)) {
@@ -792,7 +1023,7 @@ const getProducts = async (req, res) => {
     if (minPrice || maxPrice) {
       query.$or = [
         { regularPrice: {} },
-        { discountPrice: {} }
+        { discountPrice: {} },
       ];
       if (minPrice) {
         query.$or[0].regularPrice.$gte = parseFloat(minPrice);
@@ -804,40 +1035,32 @@ const getProducts = async (req, res) => {
       }
     }
 
-    // if (tags) {
-    //   const tagArray = Array.isArray(tags) ? tags : [tags];
-    //   query.tags = { $in: tagArray };
-    // }
-
     if (tags) {
-  const rawTags = Array.isArray(tags) ? tags : [tags];
+      const rawTags = Array.isArray(tags) ? tags : [tags];
 
-  // Split: valid ObjectIds go straight to query,
-  // non-ObjectIds are treated as slugs and resolved to IDs
-  const objectIds = [];
-  const slugs = [];
+      const objectIds = [];
+      const slugs = [];
 
-  rawTags.forEach((t) => {
-    if (mongoose.Types.ObjectId.isValid(t)) {
-      objectIds.push(t);
-    } else if (typeof t === 'string' && t.trim()) {
-      slugs.push(t.trim());
+      rawTags.forEach((t) => {
+        if (mongoose.Types.ObjectId.isValid(t)) {
+          objectIds.push(t);
+        } else if (typeof t === 'string' && t.trim()) {
+          slugs.push(t.trim());
+        }
+      });
+
+      if (slugs.length > 0) {
+        const Tag = require('../models/Tag');
+        const slugTags = await Tag.find({
+          slug: { $in: slugs.map((s) => s.toLowerCase()) },
+          isActive: true,
+        }).select('_id');
+
+        slugTags.forEach((t) => objectIds.push(t._id.toString()));
+      }
+
+      query.tags = { $in: objectIds };
     }
-  });
-
-  // Resolve slugs → tag ObjectIds
-  if (slugs.length > 0) {
-    const Tag = require('../models/Tag');
-    const slugTags = await Tag.find({
-      slug: { $in: slugs.map(s => s.toLowerCase()) },
-      isActive: true,
-    }).select('_id');
-
-    slugTags.forEach(t => objectIds.push(t._id.toString()));
-  }
-
-  query.tags = { $in: objectIds };
-}
 
     if (isFeatured === 'true') {
       query.isFeatured = true;
@@ -870,13 +1093,16 @@ const getProducts = async (req, res) => {
 
     if (search && search.trim()) {
       const searchTerm = search.trim();
-      const searchRegex = new RegExp(searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      const searchRegex = new RegExp(
+        searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+        'i'
+      );
       query.$or = [
         { productName: searchRegex },
         { brand: searchRegex },
         { fullDescription: searchRegex },
         { skuCode: searchRegex },
-        { barcode: searchRegex }
+        { barcode: searchRegex },
       ];
     }
 
@@ -908,22 +1134,15 @@ const getProducts = async (req, res) => {
     const limitNum = parseInt(limit);
 
     const products = await Product.find(query)
-      .select('productName slug regularPrice discountPrice images rating stockQuantity unit tags brand category subcategory childSubcategory createdAt fullDescription shortDescription hasVariants variantTypes addOnes comingSoon animatedFigure animeCategory isActive')
-      .populate({
-        path: 'category',
-        select: 'name slug'
-      })
-      .populate({
-        path: 'tags',
-        select: 'name image'
-      })
+      .select(
+        'productName slug regularPrice discountPrice images rating stockQuantity unit tags brand category subcategory childSubcategory createdAt fullDescription shortDescription hasVariants variantTypes addOnes comingSoon animatedFigure animeCategory isActive promotion'  // ← promotion added
+      )
+      .populate({ path: 'category', select: 'name slug' })
+      .populate({ path: 'tags', select: 'name image' })
       .sort(sortOption)
       .skip(skip)
       .limit(limitNum)
-      .lean({
-        virtuals: true,
-        getters: true
-      });
+      .lean({ virtuals: true, getters: true });
 
     const total = await Product.countDocuments(query);
 
@@ -934,15 +1153,14 @@ const getProducts = async (req, res) => {
         total,
         page: parseInt(page),
         pages: Math.ceil(total / limitNum),
-        limit: limitNum
-      }
+        limit: limitNum,
+      },
     });
-
   } catch (error) {
     console.error('Get products error:', error);
     res.status(500).json({
       success: false,
-      error: error.message || 'Server error while fetching products'
+      error: error.message || 'Server error while fetching products',
     });
   }
 };
@@ -972,7 +1190,8 @@ const getAdminProducts = async (req, res) => {
       minStock,
       maxStock,
       isActive,
-      isAnime
+      isAnime,
+      
     } = req.query;
 
     let query = {};
