@@ -4193,7 +4193,7 @@ const getOrderTracking = async (req, res) => {
       courierStatus = result.trackingStatus;
     }
 
-    const hasFreshCourierStatus = typeof courierStatus === 'string' && courierStatus.trim().length > 0;
+    let hasFreshCourierStatus = typeof courierStatus === 'string' && courierStatus.trim().length > 0;
     if (!hasFreshCourierStatus) {
       courierStatus = order.deliveryService.deliveryStatus || 'pending';
     }
@@ -4202,6 +4202,11 @@ const getOrderTracking = async (req, res) => {
     
     const invalidStatuses = ['processing', 'pending', 'unknown'];
     const isValidStatus = !invalidStatuses.includes(courierStatus);
+
+    if (!isValidStatus) {
+      courierStatus = order.deliveryService.deliveryStatus || 'pending';
+      hasFreshCourierStatus = false;
+    }
     
     if (courierStatus !== order.deliveryService.deliveryStatus && isValidStatus) {
       console.log(`📦 Updating order ${order.orderNumber} status from ${order.deliveryService.deliveryStatus} to ${courierStatus}`);

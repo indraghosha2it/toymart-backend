@@ -144,8 +144,21 @@ const STATUS_MAP = {
  */
 function normalizeStatus(status) {
   if (!status) return 'processing';
-  const lowerStatus = status.toLowerCase().trim();
-  return STATUS_MAP[lowerStatus] || 'processing';
+  const lowerStatus = String(status).toLowerCase().trim();
+  if (STATUS_MAP[lowerStatus]) return STATUS_MAP[lowerStatus];
+
+  if (lowerStatus.includes('delivered') || lowerStatus.includes('completed')) return 'delivered';
+  if (lowerStatus.includes('cancel') || lowerStatus.includes('cancell')) return 'cancelled';
+  if (lowerStatus.includes('return') || lowerStatus.includes('rtn')) return 'returned';
+  if (lowerStatus.includes('fail') || lowerStatus.includes('unsuccess')) return 'failed';
+  if (lowerStatus.includes('out for delivery') || lowerStatus.includes('ondelivery') || lowerStatus.includes('with courier')) return 'out_for_delivery';
+  if (lowerStatus.includes('in transit') || lowerStatus.includes('on the way') || lowerStatus.includes('ontheway') || lowerStatus.includes('dispatched') || lowerStatus.includes('shipped')) return 'in_transit';
+  if (lowerStatus.includes('picked') || lowerStatus.includes('collected')) return 'picked_up';
+  if (lowerStatus.includes('pending') || lowerStatus.includes('hold')) return 'pending';
+
+  return lowerStatus
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '') || 'processing';
 }
 
 /**
