@@ -32,10 +32,14 @@ function aggregateLifetimeStats(couriers = {}) {
   let totalParcels = 0;
   let configuredCount = 0;
   let availableCount = 0;
+  let countBasedCount = 0;
+  let ratingBasedCount = 0;
 
   for (const row of Object.values(couriers)) {
     if (row.configured) configuredCount += 1;
     if (row.available) availableCount += 1;
+    if (row.available && row.ratingBased) ratingBasedCount += 1;
+    if (row.available && !row.ratingBased) countBasedCount += 1;
     totalDelivered += row.delivered || 0;
     totalCancelled += row.cancelled || 0;
     totalParcels += row.total || 0;
@@ -105,6 +109,8 @@ function aggregateLifetimeStats(couriers = {}) {
     },
     configuredCount,
     availableCount,
+    countBasedCount,
+    ratingBasedCount,
   };
 }
 
@@ -134,6 +140,7 @@ async function fetchCourierStats(slug, phone) {
       return {
         configured: result.configured !== false,
         available: false,
+        ratingBased: false,
         delivered: 0,
         cancelled: 0,
         total: 0,
@@ -229,6 +236,17 @@ async function getLifetimeStats(rawPhone, { skipCache = false } = {}) {
     anyConfigured,
     couriers,
     summary: aggregateLifetimeStats(couriers),
+    dataQuality: {
+      countBasedCouriers: Object.entries(couriers)
+        .filter(([, row]) => row.available && !row.ratingBased)
+        .map(([slug]) => slug),
+      ratingBasedCouriers: Object.entries(couriers)
+        .filter(([, row]) => row.available && row.ratingBased)
+        .map(([slug]) => slug),
+      failedCouriers: Object.entries(couriers)
+        .filter(([, row]) => row.configured && !row.available)
+        .map(([slug]) => slug),
+    },
     fetchedAt: new Date().toISOString(),
     cached: false,
   };
@@ -237,8 +255,28 @@ async function getLifetimeStats(rawPhone, { skipCache = false } = {}) {
   return result;
 }
 
+async function getCourierLifetimeStats(slug, rawPhone, { skipCache = false } = {}) {
+  const phone = normalizeBdMobile(rawPhone);
+  if (!isValidBdMobile(phone)) {
+    return { phone, valid: false, error: 'Invalid Bangladesh mobile. Use format 01XXXXXXXXX.' };
+  }
+
+  const cacheKey = `${slug}:${phone}`;
+  if (!skipCache) {
+    const cached = lifetimeCache.get(cacheKey);
+    if (cached && Date.now() - cached.at < LIFETIME_CACHE_TTL_MS) {
+      return { phone, valid: true, courier: cached.data, cached: true };
+    }
+  }
+
+  const courier = await fetchCourierStats(slug, phone);
+  lifetimeCache.set(cacheKey, { at: Date.now(), data: courier });
+  return { phone, valid: true, courier, cached: false };
+}
+
 module.exports = {
   getLifetimeStats,
+  getCourierLifetimeStats,
   normalizeBdMobile,
   isValidBdMobile,
   aggregateLifetimeStats,

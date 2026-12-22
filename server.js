@@ -5,7 +5,7 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 const cookieParser = require('cookie-parser');
 const compression = require('compression');
-const { getLifetimeStats } = require('./src/lib/couriers/lifetimeStats');
+const { getLifetimeStats, getCourierLifetimeStats } = require('./src/lib/couriers/lifetimeStats');
 
 // Load environment variables
 dotenv.config();
@@ -378,7 +378,9 @@ app.get('/api/courier-lifetime', async (req, res) => {
       });
     }
     console.log('📞 Courier lifetime request for:', phoneNumber);
-    const result = await getLifetimeStats(phoneNumber);
+    const result = await getLifetimeStats(phoneNumber, {
+      skipCache: req.query.refresh === '1',
+    });
     res.json({
       success: true,
       data: result
@@ -389,6 +391,20 @@ app.get('/api/courier-lifetime', async (req, res) => {
       success: false,
       error: error.message || 'Failed to fetch courier history'
     });
+  }
+});
+
+app.get('/api/courier-lifetime/pathao', async (req, res) => {
+  try {
+    const phoneNumber = req.query.phone;
+    if (!phoneNumber) {
+      return res.status(400).json({ success: false, error: 'Phone number is required' });
+    }
+    const result = await getCourierLifetimeStats('pathao', phoneNumber);
+    res.json({ success: true, data: result });
+  } catch (error) {
+    console.error('Pathao score lookup error:', error);
+    res.status(500).json({ success: false, error: error.message || 'Failed to fetch Pathao score' });
   }
 });
 

@@ -1111,16 +1111,17 @@ async getCustomerLifetimeStats(phone) {
 
     // Check for v2 API with customer_rating
     if (payload.version === 'v2' || payload.customer_rating) {
-      const rating = String(payload.customer_rating || 'unknown');
+      const rating = String(payload.customer_rating || 'unknown').trim();
+      const ratingKey = rating.toLowerCase().replace(/[\s-]+/g, '_');
       const addressCount = Array.isArray(payload.address_book) ? payload.address_book.length : 0;
       
       // Map rating to approximate success rate
       const ratingSuccessMap = {
-        new_customer: null,
-        good_customer: 85,
-        regular_customer: 65,
-        bad_customer: 20,
-        blocked: 0,
+        new_customer: 25,
+        risky_customer: 5,
+        moderate_customer: 50,
+        good_customer: 80,
+        excellent_customer: 100,
       };
       
       return {
@@ -1133,7 +1134,7 @@ async getCustomerLifetimeStats(phone) {
         delivered: 0,
         cancelled: 0,
         total: 0,
-        successRate: ratingSuccessMap[rating] ?? 0
+        successRate: ratingSuccessMap[ratingKey] ?? null
       };
     }
 

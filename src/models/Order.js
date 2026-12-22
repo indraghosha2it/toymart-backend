@@ -673,15 +673,15 @@ orderSchema.pre('save', async function () {
     try {
       const Order = mongoose.model('Order');
       const lastOrder = await Order.findOne({
-        orderNumber: { $regex: /^NC\d{4,}$/ }
+        orderNumber: { $regex: /^(?:NC|TM)\d{4,}$/ }
       })
-        .sort({ orderNumber: -1 })
+        .sort({ createdAt: -1 })
         .lean();
 
       let nextSequence = 1001;
 
       if (lastOrder && lastOrder.orderNumber) {
-        const match = lastOrder.orderNumber.match(/^NC(\d+)$/);
+        const match = lastOrder.orderNumber.match(/^(?:NC|TM)(\d+)$/);
         if (match) {
           const lastSeq = parseInt(match[1], 10);
           if (lastSeq >= 1001 && lastSeq < 100000) {
@@ -690,13 +690,13 @@ orderSchema.pre('save', async function () {
         }
       }
 
-      let newOrderNumber = `NC${nextSequence}`;
+      let newOrderNumber = `TM${nextSequence}`;
       let attempts = 0;
       while (attempts < 5) {
         const existing = await Order.findOne({ orderNumber: newOrderNumber }).lean();
         if (!existing) break;
         nextSequence += 1;
-        newOrderNumber = `NC${nextSequence}`;
+        newOrderNumber = `TM${nextSequence}`;
         attempts += 1;
       }
       this.orderNumber = newOrderNumber;
@@ -704,7 +704,7 @@ orderSchema.pre('save', async function () {
     } catch (error) {
       console.error('Error generating order number:', error);
       const timestamp = Date.now().toString().slice(-6);
-      this.orderNumber = `NC${timestamp}`;
+      this.orderNumber = `TM${timestamp}`;
     }
   }
 
@@ -1251,8 +1251,8 @@ orderSchema.methods.getReturnProcessingSummary = function () {
 // ========== VIRTUALS ==========
 orderSchema.virtual('formattedOrderNumber').get(function () {
   if (this.orderNumber) {
-    const match = this.orderNumber.match(/^NC(\d+)$/);
-    if (match) return `NC-${match[1].padStart(4, '0')}`;
+    const match = this.orderNumber.match(/^(NC|TM)(\d+)$/);
+    if (match) return `${match[1]}-${match[2].padStart(4, '0')}`;
   }
   return this.orderNumber;
 });
