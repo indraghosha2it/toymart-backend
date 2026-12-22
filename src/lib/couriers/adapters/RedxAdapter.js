@@ -1423,48 +1423,52 @@ async getTracking(trackingNumber) {
     const token = await this.getAccessToken();
     const baseUrl = this.getBaseUrl();
     
-    const response = await fetch(`${baseUrl}/parcel/track/${trackingNumber}`, {
-      headers: this.getAuthHeaders(token),
-    });
+    const headers = this.getAuthHeaders(token);
+    const encodedTrackingNumber = encodeURIComponent(trackingNumber);
+    const infoResponse = await fetch(`${baseUrl}/parcel/info/${encodedTrackingNumber}`, { headers });
+    const infoText = await infoResponse.text();
+    let info = {};
+    try {
+      info = infoText ? JSON.parse(infoText) : {};
+    } catch {
+      throw new Error(`RedX parcel info returned invalid JSON (HTTP ${infoResponse.status})`);
+    }
+    if (!infoResponse.ok) {
+      throw new Error(info?.message || `RedX parcel info failed (HTTP ${infoResponse.status})`);
+    }
 
-    const data = await response.json();
-    
-    if (!response.ok) {
-      throw new Error(data?.message || 'Failed to get tracking info');
-    }
-    
-    // Extract tracking history
+    const parcel = info?.data?.parcel || info?.data || info?.parcel || info || {};
+    const status = parcel.status || parcel.parcel_status || parcel.delivery_status || parcel.order_status || null;
     let history = [];
-    const trackingData = data?.data || data || {};
-    
-    // Try to extract history from various formats
-    if (trackingData.history && Array.isArray(trackingData.history)) {
-      history = trackingData.history.map(entry => ({
-        status: entry.status || entry.code || 'processing',
-        message: entry.message || entry.note || entry.description || '',
-        location: entry.location || entry.place || '',
-        timestamp: entry.timestamp || entry.date || new Date().toISOString()
-      }));
-    } else if (trackingData.tracking && Array.isArray(trackingData.tracking)) {
-      history = trackingData.tracking.map(entry => ({
-        status: entry.status || entry.code || 'processing',
-        message: entry.message || entry.note || '',
-        location: entry.location || '',
-        timestamp: entry.timestamp || entry.date || new Date().toISOString()
-      }));
+    try {
+      const historyResponse = await fetch(`${baseUrl}/parcel/track/${encodedTrackingNumber}`, { headers });
+      if (historyResponse.ok) {
+        const historyData = await historyResponse.json();
+        const historyPayload = historyData?.data || historyData || {};
+        const entries = Array.isArray(historyPayload.tracking)
+          ? historyPayload.tracking
+          : Array.isArray(historyPayload.history)
+            ? historyPayload.history
+            : [];
+        history = entries.map(entry => ({
+          status: entry.status || entry.code || null,
+          message: entry.message_en || entry.message || entry.note || entry.description || '',
+          location: entry.location || entry.place || '',
+          timestamp: entry.time || entry.timestamp || entry.date || new Date().toISOString()
+        }));
+      }
+    } catch (historyError) {
+      console.warn('RedX tracking history unavailable:', historyError.message);
     }
-    
-    // Get current status
-    const status = trackingData.status || trackingData.delivery_status || null;
     
     return { 
       success: true, 
       status: status,
-      location: trackingData.location || trackingData.current_location || null,
-      estimatedDelivery: trackingData.estimated_delivery || trackingData.eta || null,
+      location: parcel.location || parcel.current_location || null,
+      estimatedDelivery: parcel.estimated_delivery || parcel.eta || null,
       history: history,
-      message: trackingData.message || 'Tracking retrieved',
-      fullResponse: data 
+      message: info?.message || 'Tracking retrieved',
+      fullResponse: info
     };
     
   } catch (error) {
