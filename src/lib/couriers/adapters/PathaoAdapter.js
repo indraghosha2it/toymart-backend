@@ -1410,7 +1410,7 @@ async getTracking(trackingNumber) {
 
     return {
       success: true,
-      status: trackingData.status || 'processing',
+      status: trackingData.status || trackingData.delivery_status || null,
       location: trackingData.location || trackingData.current_location || null,
       estimatedDelivery: trackingData.estimated_delivery || trackingData.eta || null,
       history: history,

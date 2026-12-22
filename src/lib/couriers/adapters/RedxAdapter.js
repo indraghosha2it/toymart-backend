@@ -1455,7 +1455,7 @@ async getTracking(trackingNumber) {
     }
     
     // Get current status
-    const status = trackingData.status || trackingData.delivery_status || 'processing';
+    const status = trackingData.status || trackingData.delivery_status || null;
     
     return { 
       success: true, 
@@ -1472,7 +1472,7 @@ async getTracking(trackingNumber) {
     return { 
       success: false, 
       message: error.message || 'Failed to get tracking info',
-      status: 'pending',
+      status: null,
       history: []
     };
   }

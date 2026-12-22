@@ -4126,6 +4126,8 @@ const getOrderTracking = async (req, res) => {
         success: true,
         data: {
           ...order.deliveryService.toObject(),
+          fresh: false,
+          statusSource: 'saved',
           status: 'Not available',
           message: 'Courier not configured',
           trackingNumber: order.deliveryService.trackingNumber,
@@ -4153,6 +4155,8 @@ const getOrderTracking = async (req, res) => {
       return res.json({
         success: true,
         data: {
+          fresh: false,
+          statusSource: 'saved',
           trackingNumber: order.deliveryService.trackingNumber,
           courierName: order.deliveryService.courierName,
           courierSlug: order.deliveryService.courierSlug,
@@ -4173,7 +4177,7 @@ const getOrderTracking = async (req, res) => {
       });
     }
     
-    let courierStatus = order.deliveryService.deliveryStatus || 'pending';
+    let courierStatus = null;
     
     if (result.status) {
       courierStatus = result.status;
@@ -4187,6 +4191,11 @@ const getOrderTracking = async (req, res) => {
       courierStatus = result.fullResponse.data.status;
     } else if (result.trackingStatus) {
       courierStatus = result.trackingStatus;
+    }
+
+    const hasFreshCourierStatus = typeof courierStatus === 'string' && courierStatus.trim().length > 0;
+    if (!hasFreshCourierStatus) {
+      courierStatus = order.deliveryService.deliveryStatus || 'pending';
     }
     
     console.log(`📌 Extracted courier status: ${courierStatus}`);
@@ -4231,6 +4240,9 @@ const getOrderTracking = async (req, res) => {
     }
     
     const responseData = {
+      fresh: hasFreshCourierStatus,
+      statusSource: hasFreshCourierStatus ? 'courier' : 'saved',
+      courierStatus,
       trackingNumber: order.deliveryService.trackingNumber,
       courierName: order.deliveryService.courierName,
       courierSlug: order.deliveryService.courierSlug,
@@ -4265,6 +4277,8 @@ const getOrderTracking = async (req, res) => {
         return res.json({
           success: true,
           data: {
+            fresh: false,
+            statusSource: 'saved',
             trackingNumber: order.deliveryService.trackingNumber,
             courierName: order.deliveryService.courierName,
             courierSlug: order.deliveryService.courierSlug,

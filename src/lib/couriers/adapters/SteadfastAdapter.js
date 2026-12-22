@@ -1499,7 +1499,7 @@ const itemDescription = orderData.items
         const latest = trackingResult.events[trackingResult.events.length - 1];
         return {
           success: true,
-          status: latest.message || trackingResult.courierStatus || 'In transit',
+          status: latest.message || trackingResult.courierStatus || null,
           history: trackingResult.events,
           fullResponse: trackingResult.raw,
         };
@@ -1527,7 +1527,7 @@ const itemDescription = orderData.items
       
       return {
         success: true,
-        status: data.delivery_status || data.status || 'Unknown',
+        status: data.delivery_status || data.status || null,
         history: events.length > 0 ? events : data.history || [],
         fullResponse: data,
       };
