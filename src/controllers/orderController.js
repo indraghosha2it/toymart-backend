@@ -3918,6 +3918,25 @@ const updateOrder = async (req, res) => {
 };
 
 // ========== CREATE DELIVERY ORDER ==========
+const extractCreatedCourierStatus = (result) => {
+  const fullResponse = result?.fullResponse || {};
+  const responseObjects = [
+    fullResponse,
+    fullResponse.data,
+    fullResponse.data?.data,
+    fullResponse.data?.consignment,
+    fullResponse.data?.data?.consignment,
+    fullResponse.consignment,
+  ].filter(value => value && typeof value === 'object');
+  const statusFields = ['order_status', 'order_status_slug', 'delivery_status', 'parcel_status', 'current_status', 'status'];
+  const candidates = [result?.status, result?.deliveryStatus, result?.trackingStatus];
+  for (const responseObject of responseObjects) {
+    for (const field of statusFields) candidates.push(responseObject[field]);
+  }
+
+  return candidates.find(value => typeof value === 'string' && value.trim())?.trim() || null;
+};
+
 const createDeliveryOrder = async (req, res) => {
   try {
     const { id } = req.params;
@@ -4040,6 +4059,8 @@ const orderData = {
     }
     
     const oldStatus = order.orderStatus;
+    const initialCourierStatus = extractCreatedCourierStatus(result);
+    const savedInitialStatus = initialCourierStatus || 'processing';
     
     order.deliveryService = {
       courierId: integration.id,
@@ -4053,15 +4074,17 @@ const orderData = {
         tracking_number: result.trackingNumber || result.fullResponse?.tracking_id,
         invoice_number: result.fullResponse?.invoice_number || order.orderNumber,
       },
-      deliveryStatus: 'processing',
+      deliveryStatus: savedInitialStatus,
       labelUrl: result.labelUrl || '',
       invoiceUrl: result.invoiceUrl || '',
       deliveryNote: deliveryNote || '',
       weight: weight || 0.5,
       deliveryStatusHistory: [
         {
-          status: 'processing',
-          message: `Delivery order created with ${courierSlug} courier service`,
+          status: savedInitialStatus,
+          message: initialCourierStatus
+            ? `Initial status received from ${courierSlug} courier service`
+            : `Waiting for the first status from ${courierSlug} courier service`,
           timestamp: new Date()
         }
       ]
@@ -4117,6 +4140,12 @@ const getOrderTracking = async (req, res) => {
     }
     
     const { courierSlug, trackingNumber } = order.deliveryService;
+    const webhookStatuses = (order.deliveryService.webhookData || [])
+      .filter(entry => entry.courier === courierSlug && entry.status && entry.timestamp)
+      .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    const latestWebhookStatus = webhookStatuses[0] || null;
+    const webhookStatusIsRecent = Boolean(latestWebhookStatus &&
+      Date.now() - new Date(latestWebhookStatus.timestamp).getTime() <= 24 * 60 * 60 * 1000);
     
     const { getCourierIntegration } = require('../lib/couriers/credentials');
     const integration = await getCourierIntegration(courierSlug);
@@ -4126,8 +4155,9 @@ const getOrderTracking = async (req, res) => {
         success: true,
         data: {
           ...order.deliveryService.toObject(),
-          fresh: false,
-          statusSource: 'saved',
+          fresh: webhookStatusIsRecent,
+          statusSource: webhookStatusIsRecent ? 'webhook' : 'saved',
+          courierStatus: webhookStatusIsRecent ? latestWebhookStatus.status : order.deliveryService.deliveryStatus || 'pending',
           status: 'Not available',
           message: 'Courier not configured',
           trackingNumber: order.deliveryService.trackingNumber,
@@ -4155,8 +4185,9 @@ const getOrderTracking = async (req, res) => {
       return res.json({
         success: true,
         data: {
-          fresh: false,
-          statusSource: 'saved',
+          fresh: webhookStatusIsRecent,
+          statusSource: webhookStatusIsRecent ? 'webhook' : 'saved',
+          courierStatus: webhookStatusIsRecent ? latestWebhookStatus.status : order.deliveryService.deliveryStatus || 'pending',
           trackingNumber: order.deliveryService.trackingNumber,
           courierName: order.deliveryService.courierName,
           courierSlug: order.deliveryService.courierSlug,
@@ -4172,7 +4203,7 @@ const getOrderTracking = async (req, res) => {
           orderStatus: order.orderStatus,
           trackingStatus: order.deliveryService.deliveryStatus || 'pending',
           trackingMessage: result.message || 'Tracking info not available',
-          error: result.message
+          ...(webhookStatusIsRecent ? {} : { error: result.message })
         }
       });
     }
@@ -4194,21 +4225,23 @@ const getOrderTracking = async (req, res) => {
     }
 
     let hasFreshCourierStatus = typeof courierStatus === 'string' && courierStatus.trim().length > 0;
+    let statusSource = 'courier';
+    if (!hasFreshCourierStatus && webhookStatusIsRecent) {
+      courierStatus = latestWebhookStatus.status;
+      hasFreshCourierStatus = true;
+      statusSource = 'webhook';
+    }
     if (!hasFreshCourierStatus) {
       courierStatus = order.deliveryService.deliveryStatus || 'pending';
+      statusSource = 'saved';
     }
     
     console.log(`📌 Extracted courier status: ${courierStatus}`);
     
     const invalidStatuses = ['processing', 'pending', 'unknown'];
-    const isValidStatus = !invalidStatuses.includes(courierStatus);
-
-    if (!isValidStatus) {
-      courierStatus = order.deliveryService.deliveryStatus || 'pending';
-      hasFreshCourierStatus = false;
-    }
+    const shouldPersistCourierStatus = !invalidStatuses.includes(String(courierStatus).trim().toLowerCase());
     
-    if (courierStatus !== order.deliveryService.deliveryStatus && isValidStatus) {
+    if (courierStatus !== order.deliveryService.deliveryStatus && shouldPersistCourierStatus) {
       console.log(`📦 Updating order ${order.orderNumber} status from ${order.deliveryService.deliveryStatus} to ${courierStatus}`);
       
       order.deliveryService.deliveryStatus = courierStatus;
@@ -4240,13 +4273,13 @@ const getOrderTracking = async (req, res) => {
         catch (rewardError) { console.error('Credit courier-delivered order reward points error:', rewardError); }
       }
       console.log(`✅ Order ${order.orderNumber} status updated to ${courierStatus} in database`);
-    } else if (!isValidStatus && courierStatus !== order.deliveryService.deliveryStatus) {
+    } else if (!shouldPersistCourierStatus && courierStatus !== order.deliveryService.deliveryStatus) {
       console.log(`⚠️ Not updating order ${order.orderNumber} - invalid status '${courierStatus}' received from courier`);
     }
     
     const responseData = {
       fresh: hasFreshCourierStatus,
-      statusSource: hasFreshCourierStatus ? 'courier' : 'saved',
+      statusSource,
       courierStatus,
       trackingNumber: order.deliveryService.trackingNumber,
       courierName: order.deliveryService.courierName,

@@ -632,6 +632,9 @@ function extractStatus(payload, courier) {
     
     switch (courier) {
         case 'pathao':
+            if (payload.order_status) return payload.order_status;
+            if (payload.order_status_slug) return payload.order_status_slug;
+            if (payload.status) return payload.status;
             if (payload.event) {
                 console.log(`📌 Pathao event: ${payload.event}`);
                 return payload.event;
