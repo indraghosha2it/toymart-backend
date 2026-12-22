@@ -1381,7 +1381,7 @@ async getTracking(trackingNumber) {
     
     const token = await this.getAccessToken();
 
-    const response = await fetch(`${PATHAO_API_BASE}/aladdin/api/v1/orders/${trackingNumber}/tracking`, {
+    const response = await fetch(`${PATHAO_API_BASE}/aladdin/api/v1/orders/${encodeURIComponent(trackingNumber)}/info`, {
       headers: {
         'Authorization': `Bearer ${token}`,
         'Accept': 'application/json',
@@ -1410,7 +1410,11 @@ async getTracking(trackingNumber) {
 
     return {
       success: true,
-      status: trackingData.status || trackingData.delivery_status || null,
+      status: trackingData.order_status ||
+              trackingData.order_status_slug ||
+              trackingData.status ||
+              trackingData.delivery_status ||
+              null,
       location: trackingData.location || trackingData.current_location || null,
       estimatedDelivery: trackingData.estimated_delivery || trackingData.eta || null,
       history: history,
