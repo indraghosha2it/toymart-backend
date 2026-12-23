@@ -676,7 +676,7 @@ const updateBlog = async (req, res) => {
     }
 
     // Check permissions
-    if (req.user.role !== 'admin' && req.user.role !== 'moderator') {
+    if (!['super_admin', 'admin', 'moderator'].includes(req.user.role)) {
       return res.status(403).json({
         success: false,
         error: 'You do not have permission to update blogs'
