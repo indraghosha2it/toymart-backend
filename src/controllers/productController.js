@@ -4874,71 +4874,24 @@ const getStockAlertProducts = async (req, res) => {
       ];
     }
 
-    // ---------- Apply alert-type filter on base stock ----------
-    if (alertType === 'out') {
-      query.stockQuantity = { $lte: 0 };
-    } else if (alertType === 'low') {
-      query.stockQuantity = {
-        $gt: 0,
-        $lte: query.stockAlertQuantity.$gt, // will be replaced below
-      };
-      // Proper $expr for "0 < stock <= alertAlert"
-      delete query.stockQuantity;
-      query.$expr = {
-        $and: [
-          { $gt: ['$stockQuantity', 0] },
-          { $lte: ['$stockQuantity', '$stockAlertQuantity'] },
-        ],
-      };
-    } else {
-      // 'all' → out OR low
-      query.$expr = {
-        $or: [
-          { $lte: ['$stockQuantity', 0] },
-          {
-            $and: [
-              { $gt: ['$stockQuantity', 0] },
-              { $lte: ['$stockQuantity', '$stockAlertQuantity'] },
-            ],
-          },
-        ],
-      };
-    }
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.max(1, parseInt(limit, 10) || 20);
 
-    // ---------- Sort ----------
-    let sortOption = { stockQuantity: 1, productName: 1 };
-    if (sort === 'highest') sortOption = { stockQuantity: -1, productName: 1 };
-    else if (sort === 'name_asc') sortOption = { productName: 1 };
-    else if (sort === 'newest') sortOption = { updatedAt: -1 };
-
-    const skip = (parseInt(page) - 1) * parseInt(limit);
-    const limitNum = parseInt(limit);
-
-    // ---------- Fetch paginated + total ----------
-    const [products, total] = await Promise.all([
-      Product.find(query)
+    // Include products with low variant stock, even when parent stock is healthy.
+    const products = await Product.find(query)
         .select(
           'productName slug skuCode barcode brand images regularPrice ' +
           'discountPrice stockQuantity stockAlertQuantity unit hasVariants ' +
           'variantTypes isActive updatedAt'
         )
-        .sort(sortOption)
-        .skip(skip)
-        .limit(limitNum)
-        .lean(),
-      Product.countDocuments(query),
-    ]);
+        .lean();
 
     // ---------- Compute alertLevel + variant breakdown for display ----------
     const data = products.map((p) => {
       const baseStock = Number(p.stockQuantity) || 0;
       const alertQty = Number(p.stockAlertQuantity) || 0;
 
-      let alertLevel = 'low';
-      if (baseStock <= 0) alertLevel = 'out';
-      else if (alertQty > 0 && baseStock <= alertQty) alertLevel = 'low';
-
-      // For display only: flatten variant + sub-variant stocks
+      // Variant and sub-variant quantities use the parent product threshold.
       const alertVariants = [];
       if (p.hasVariants && Array.isArray(p.variantTypes)) {
         p.variantTypes.forEach((vt) => {
@@ -4949,7 +4902,7 @@ const getStockAlertProducts = async (req, res) => {
             if (subs.length > 0) {
               subs.forEach((sv) => {
                 const svStock = Number(sv.stockQuantity) || 0;
-                alertVariants.push({
+                if (svStock <= alertQty) alertVariants.push({
                   id: sv.id,
                   name: `${v.name || ''} / ${sv.name || ''}`.trim(),
                   stockQuantity: svStock,
@@ -4959,7 +4912,7 @@ const getStockAlertProducts = async (req, res) => {
                 });
               });
             } else {
-              alertVariants.push({
+              if (vStock <= alertQty) alertVariants.push({
                 id: v.id,
                 name: v.name || '',
                 stockQuantity: vStock,
@@ -4972,6 +4925,11 @@ const getStockAlertProducts = async (req, res) => {
         });
       }
 
+      const parentOut = baseStock <= 0;
+      const parentLow = baseStock > 0 && baseStock <= alertQty;
+      const variantOut = alertVariants.some((v) => v.isOut);
+      const variantLow = alertVariants.some((v) => !v.isOut);
+      const alertLevel = parentOut || variantOut ? 'out' : 'low';
       return {
         _id: p._id,
         productName: p.productName,
@@ -4989,41 +4947,31 @@ const getStockAlertProducts = async (req, res) => {
         stockQuantity: baseStock,
         stockAlertQuantity: alertQty,
         alertLevel,
+        hasStockAlert: parentOut || parentLow || variantOut || variantLow,
         alertVariants,
       };
-    });
+    }).filter((p) => p.hasStockAlert && (alertType === 'all' || p.alertLevel === alertType));
 
-    // ---------- Summary counts (same filter, no pagination) ----------
-    const summaryAgg = await Product.aggregate([
-      { $match: query },
-      {
-        $group: {
-          _id: {
-            $cond: [
-              { $lte: ['$stockQuantity', 0] },
-              'out',
-              'low',
-            ],
-          },
-          count: { $sum: 1 },
-        },
-      },
-    ]);
+    if (sort === 'highest') data.sort((a, b) => b.stockQuantity - a.stockQuantity || a.productName.localeCompare(b.productName));
+    else if (sort === 'name_asc') data.sort((a, b) => a.productName.localeCompare(b.productName));
+    else if (sort === 'newest') data.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+    else data.sort((a, b) => a.stockQuantity - b.stockQuantity || a.productName.localeCompare(b.productName));
+    const total = data.length;
+    const paginatedData = data.slice((pageNum - 1) * limitNum, pageNum * limitNum);
 
-    const summary = { outOfStock: 0, lowStock: 0, total: 0 };
-    summaryAgg.forEach((s) => {
-      if (s._id === 'out') summary.outOfStock = s.count;
-      if (s._id === 'low') summary.lowStock = s.count;
-    });
-    summary.total = summary.outOfStock + summary.lowStock;
+    const summary = {
+      outOfStock: data.filter((p) => p.alertLevel === 'out').length,
+      lowStock: data.filter((p) => p.alertLevel === 'low').length,
+      total,
+    };
 
     res.json({
       success: true,
-      data,
+      data: paginatedData,
       summary,
       pagination: {
         total,
-        page: parseInt(page),
+        page: pageNum,
         pages: Math.ceil(total / limitNum),
         limit: limitNum,
       },
