@@ -2567,7 +2567,9 @@ const updateProduct = async (req, res) => {
     if (customUnit !== undefined) product.customUnit = customUnit || '';
     if (colors !== undefined) product.colors = colors || [];
     if (deliveryInfo !== undefined) product.deliveryInfo = deliveryInfo || '';
-    if (tags) product.tags = tags;
+    if (tags !== undefined) {
+      product.tags = Array.isArray(tags) ? tags : (tags ? [tags] : []);
+    }
     if (ageGroup !== undefined) product.ageGroup = ageGroup || '';
     if (promotion !== undefined) product.promotion = promotion || '';
     if (isFeatured !== undefined) product.isFeatured = isFeatured;

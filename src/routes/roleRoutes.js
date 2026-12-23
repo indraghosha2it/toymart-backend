@@ -101,7 +101,7 @@ router.put('/update/:userId', protect, authorize('super_admin'), async (req, res
   'manage_navbar', 'create_banner', 'manage_banner', 'manage_homepage', 'manage_footer', 'manage_why_choose_us',
   'terms_management', 'privacy_management', 'contact_management', 'about_management',
   // ⭐ NEW — Website additions
-  'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management',
+  'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management', 'all_blogs',
   // Pixel
   'pixel_settings', 'custom_code',
   // Reviews
@@ -244,7 +244,7 @@ router.get('/dashboard-access', protect, async (req, res) => {
   'all_barcodes', 'barcode_scanner',                      // ⭐ NEW
   'manage_navbar', 'create_banner', 'manage_banner', 'manage_homepage', 'manage_footer', 'manage_why_choose_us',
   'terms_management', 'privacy_management', 'contact_management', 'about_management',
-  'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management',  // ⭐ NEW
+  'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management', 'all_blogs',  // ⭐ NEW
   'pixel_settings', 'custom_code',
   'manage_reviews', 'manage_review_video',
   'reward_point_management', 'coupons',                    // ⭐ NEW
@@ -309,7 +309,7 @@ router.get('/dashboard-access', protect, async (req, res) => {
     'all_products', 'create_products', 'product_cost', 'create_category', 'manage_brands', 'manage_tags',
     'all_barcodes', 'barcode_scanner',                     // ⭐ NEW
     'manage_navbar', 'create_banner', 'manage_banner', 'manage_homepage', 'manage_footer',
-    'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management',  // ⭐ NEW
+    'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management', 'all_blogs',  // ⭐ NEW
     'terms_management', 'privacy_management', 'contact_management', 'about_management',
     'pixel_settings', 'custom_code',
     'manage_reviews', 'manage_review_video',
@@ -324,7 +324,7 @@ router.get('/dashboard-access', protect, async (req, res) => {
     'all_products', 'create_products', 'product_cost', 'create_category', 'manage_brands', 'manage_tags',
     'all_barcodes',                                        // ⭐ NEW
     'manage_navbar', 'create_banner', 'manage_banner', 'manage_homepage', 'manage_footer',
-    'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management',  // ⭐ NEW
+    'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management', 'all_blogs',  // ⭐ NEW
     'terms_management', 'privacy_management', 'contact_management', 'about_management',
     'pixel_settings', 'custom_code',
     'manage_reviews', 'manage_review_video',
@@ -475,6 +475,7 @@ router.get('/page-keys', protect, authorize('super_admin'), async (req, res) => 
     // ⭐ NEW — Website additions
     { key: 'sale_banner_management', label: 'Sale Banner Management', category: 'Website Layout' },
     { key: 'review_management', label: 'Review Management', category: 'Website Layout' },
+    { key: 'all_blogs', label: 'All Blogs', category: 'Website Layout' },
     { key: 'terms_management', label: 'Terms Management', category: 'Website Layout' },
     { key: 'privacy_management', label: 'Privacy Management', category: 'Website Layout' },
     { key: 'contact_management', label: 'Contact Management', category: 'Website Layout' },
