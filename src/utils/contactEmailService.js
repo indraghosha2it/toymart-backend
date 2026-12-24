@@ -291,7 +291,7 @@
 //             </div>
 
 //             <div style="text-align: center; margin: 25px 0 10px;">
-//               <a href="${process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app'}/products" 
+//               <a href="${process.env.FRONTEND_URL || 'http://localhost:3000'}/products" 
 //                  style="display: inline-block; background: linear-gradient(135deg, ${NISHITAS_COLORS.secondary}, ${NISHITAS_COLORS.primary}); color: #FFFFFF; padding: 12px 30px; text-decoration: none; border-radius: 50px; font-weight: 600; font-size: 14px; box-shadow: 0 4px 15px rgba(207, 27, 52, 0.3); transition: all 0.3s ease; font-family: 'Raleway', 'Inter', sans-serif;">
 //                 Browse Our Collection
 //               </a>
@@ -306,7 +306,7 @@
 //               </p>
 //               <p style="font-size: 12px; color: ${NISHITAS_COLORS.textLight}; margin-top: 15px; font-family: 'Raleway', 'Inter', sans-serif;">
 //                 ${from.email}<br>
-//                 ${process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app'}
+//                 ${process.env.FRONTEND_URL || 'http://localhost:3000'}
 //               </p>
 //             </div>
 //           </div>
@@ -339,7 +339,7 @@
 //       Warm regards,
 //       Nishita's Creation
       
-//       Visit us at: ${process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app'}
+//       Visit us at: ${process.env.FRONTEND_URL || 'http://localhost:3000'}
 //     `;
 
 //     // Send customer confirmation email using system email settings
@@ -741,7 +741,7 @@ const sendContactFormEmails = async (formData) => {
 
     const currentDate = formatDate(new Date());
     const productInterest = subject || 'General Inquiry';
-    const frontendUrl = process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app';
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
 
     // ============================================================
     // 1. CUSTOMER CONFIRMATION EMAIL

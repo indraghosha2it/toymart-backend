@@ -44,7 +44,7 @@ transporter.verify((error, success) => {
 const sendSubscriptionConfirmationEmail = async (email, name) => {
   console.log('📧 Sending subscription confirmation email to:', email);
   
-  const frontendUrl = process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app';
+  const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
   const currentYear = new Date().getFullYear();
   const unsubscribeUrl = `${frontendUrl}/api/auth/unsubscribe?email=${encodeURIComponent(email)}`;
 
@@ -270,7 +270,7 @@ const sendSubscriptionConfirmationEmail = async (email, name) => {
 const sendUnsubscribeConfirmationEmail = async (email, name) => {
   console.log('📧 Sending unsubscribe confirmation email to:', email);
   
-  const frontendUrl = process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app';
+  const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
   const currentYear = new Date().getFullYear();
   const subscribeUrl = `${frontendUrl}`;
 

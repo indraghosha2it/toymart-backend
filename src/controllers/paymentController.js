@@ -39,9 +39,9 @@ const initiatePayment = async (req, res) => {
       total_amount: orderData.total || 0,
       currency: 'BDT',
       tran_id: transactionId,
-      success_url: returnUrl || `${process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app'}/payment/success`,
-      fail_url: cancelUrl || `${process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app'}/payment/fail`,
-      cancel_url: cancelUrl || `${process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app'}/payment/cancel`,
+      success_url: returnUrl || `${process.env.FRONTEND_URL || 'http://localhost:3000'}/payment/success`,
+      fail_url: cancelUrl || `${process.env.FRONTEND_URL || 'http://localhost:3000'}/payment/fail`,
+      cancel_url: cancelUrl || `${process.env.FRONTEND_URL || 'http://localhost:3000'}/payment/cancel`,
       ipn_url: `${process.env.BACKEND_URL || 'http://localhost:5000'}/api/payments/ipn`,
       
       // Customer Information
