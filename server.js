@@ -88,11 +88,11 @@ const app = express();
 // CORS MIDDLEWARE
 // ============================================
 const allowedOrigins = [
-  'http://localhost:3000',
+  'https://dashing-melba-2bf5aa.netlify.app',
   'http://localhost:3001',
   'http://localhost:5000',
-  'https://nishitascreation.com',
-  'https://idyllic-arithmetic-bdeb80.netlify.app',
+  'https://dashing-melba-2bf5aa.netlify.app',
+
   process.env.FRONTEND_URL
 ].filter(Boolean);
 

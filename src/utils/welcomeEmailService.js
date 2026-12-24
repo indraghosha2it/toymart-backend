@@ -35,7 +35,7 @@
 //       throw new Error('System email not configured. Please set up email settings in admin panel.');
 //     }
 
-//     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+//     const frontendUrl = process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app';
 //     const currentYear = new Date().getFullYear();
 
 //     const htmlContent = `
@@ -341,7 +341,7 @@
 //       throw new Error('System email not configured. Please set up email settings in admin panel.');
 //     }
 
-//     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+//     const frontendUrl = process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app';
 //     const currentYear = new Date().getFullYear();
 
 //     const profileNote = requiresProfileCompletion ? `
@@ -708,7 +708,7 @@ const sendWelcomeEmail = async (email, name) => {
       throw new Error('System email not configured. Please set up email settings in admin panel.');
     }
 
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    const frontendUrl = process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app';
     const currentYear = new Date().getFullYear();
 
     const htmlContent = `
@@ -1027,7 +1027,7 @@ const sendGoogleWelcomeEmail = async (email, name, requiresProfileCompletion = t
       throw new Error('System email not configured. Please set up email settings in admin panel.');
     }
 
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    const frontendUrl = process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app';
     const currentYear = new Date().getFullYear();
 
     const profileNote = requiresProfileCompletion ? `
