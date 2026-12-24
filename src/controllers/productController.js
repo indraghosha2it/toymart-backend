@@ -1191,6 +1191,9 @@ const getAdminProducts = async (req, res) => {
       maxStock,
       isActive,
       isAnime,
+      animatedFigure,
+      animeCategory,
+      ageGroup,
       
     } = req.query;
 
@@ -1200,6 +1203,19 @@ const getAdminProducts = async (req, res) => {
       query.isActive = true;
     } else if (isActive === 'false') {
       query.isActive = false;
+    }
+
+    if (animatedFigure === 'true') {
+      query.animatedFigure = true;
+    }
+
+    if (animeCategory) {
+      query.animeCategory = animeCategory;
+      query.animatedFigure = true;
+    }
+
+    if (ageGroup) {
+      query.ageGroup = ageGroup;
     }
 
         // Anime figure filter — matches any of the common field names

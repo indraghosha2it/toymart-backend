@@ -1950,8 +1950,24 @@ const trackOrderByPhone = async (req, res) => {
       });
     }
     
+    // Accept phone numbers with country codes and common formatting. Search both
+    // the entered value and its Bangladesh local/international equivalents.
+    const digits = phone.replace(/\D/g, '');
+    const phoneCandidates = new Set([phone.trim(), digits]);
+    if (digits.startsWith('880')) {
+      phoneCandidates.add(`0${digits.slice(3)}`);
+      phoneCandidates.add(`+${digits}`);
+    } else if (digits.startsWith('0')) {
+      phoneCandidates.add(`880${digits.slice(1)}`);
+      phoneCandidates.add(`+880${digits.slice(1)}`);
+    }
+
+    const phonePatterns = [...phoneCandidates]
+      .filter(Boolean)
+      .map(value => new RegExp(`^${value.replace(/\D/g, '').split('').join('\\D*')}$`));
+
     const orders = await Order.find({
-      'customerInfo.phone': phone
+      'customerInfo.phone': { $in: [...phoneCandidates, ...phonePatterns] }
     })
     .sort({ createdAt: -1 })
     .select('_id orderNumber orderStatus items subtotal shippingCost discount total customerInfo createdAt deliveredAt cancelledAt statusHistory trackingNumber paymentMethod paymentStatus deliveryService paidAmount returnedAmount refundableAmount deliveryItems');

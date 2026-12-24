@@ -58,7 +58,7 @@ const dealRoutes = require('./src/routes/dealRoutes');
 // In server.js - Add with other route imports
 const trustResultsRoutes = require('./src/routes/trustResultsRoutes');
 // Add with other route imports
-const achievementRoutes = require('./src/routes/achievementRoutes');
+
 const videoRoutes = require('./src/routes/videoRoutes');
 // Add with other route imports
 
@@ -355,7 +355,7 @@ app.use('/api/deals', dealRoutes);
 app.use('/api/trust-results', trustResultsRoutes);
 
 // Add with other route usage (after dealRoutes)
-app.use('/api/achievements', achievementRoutes);
+
 app.use('/api/videos', videoRoutes);
 app.use('/api/admin/rewards', adminRewardRoutes);
 
