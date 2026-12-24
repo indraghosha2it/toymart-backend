@@ -27,7 +27,8 @@ const createReview = async (req, res) => {
       video = null,
       isAnonymous = false,
       reviewerName,
-      email
+      email,
+      relationship = ''
     } = req.body;
 
     // Check if user is logged in
@@ -137,6 +138,7 @@ const createReview = async (req, res) => {
     const review = await Review.create({
       user: userId,
       userName,
+      relationship: typeof relationship === 'string' ? relationship.trim() : '',
       email: userEmail,
       product: productId || null,
       productName: productName || '',

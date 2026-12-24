@@ -105,7 +105,7 @@ const updateEmailSettings = async (req, res) => {
     settings.smtpPassword = smtpPassword; // ✅ Save the password
     settings.smtpSecure = smtpSecure !== undefined ? smtpSecure : false;
     settings.fromEmail = fromEmail;
-    settings.fromName = fromName || 'HyperVolt';
+    settings.fromName = fromName || 'Toy Mart';
     settings.ownerEmail = ownerEmail;
     settings.updatedBy = req.user.id;
     settings.isConfigured = false;
@@ -190,7 +190,7 @@ const testEmailSettings = async (req, res) => {
     const testResult = await transporter.sendMail({
       from: `"${settings.fromName}" <${settings.fromEmail}>`,
       to: settings.ownerEmail,
-      subject: `✅ ${type.charAt(0).toUpperCase() + type.slice(1)} Email Test - HyperVolt`,
+      subject: `✅ ${type.charAt(0).toUpperCase() + type.slice(1)} Email Test - Toy Mart`,
       html: `
         <!DOCTYPE html>
         <html>
@@ -225,11 +225,11 @@ const testEmailSettings = async (req, res) => {
                 <p style="margin: 5px 0;"><strong>SMTP:</strong> ${settings.smtpHost}:${port}</p>
               </div>
               <div style="margin-top: 20px; text-align: center; color: #64748B; font-size: 14px;">
-                ⚡ Powering Your Digital Life
+                🌈 Where Little Dreams Come to Play 🧸
               </div>
             </div>
             <div class="footer">
-              <p>This is an automated test email from HyperVolt.</p>
+              <p>This is an automated test email from Toy Mart.</p>
             </div>
           </div>
         </body>
