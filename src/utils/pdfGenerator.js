@@ -1,8 +1,6 @@
 
-
-// // utils/pdfGenerator.js - Complete version with Beauty Bucket branding
-// // + variant / sub-variant support
-// // + sage-green / cream color theme (matches About + Featured Products pages)
+// // utils/pdfGenerator.js - Nishita's Creation branding
+// // CommonJS (server-side) version
 // const { jsPDF } = require('jspdf');
 // require('jspdf-autotable');
 // const fs = require('fs');
@@ -30,33 +28,29 @@
 //   });
 // };
 
-// // ========== BEAUTY BUCKET COLORS - SAGE / CREAM THEME ==========
-// // Palette matched to About + Featured Products pages
+// // ========== NISHITA'S COLORS - RED / BLACK / WHITE THEME ==========
 // const COLORS = {
-//   primary: '#65705d',         // Deep sage green (main brand)
-//   primaryLight: '#8B9D83',    // Lighter sage
-//   primaryDark: '#465641',     // Darkest olive
-//   secondary: '#8B9D83',
-//   accent: '#a9afa5',
-//   blush: '#e2e3dd',
+//   primary: '#CF1B34',
+//   primaryLight: '#e33a52',
+//   primaryDark: '#a81428',
+//   secondary: '#1a1a1a',
+//   accent: '#6b6b6b',
+//   blush: '#e6e4d8',
 //   white: '#FFFFFF',
-//   lightGray: '#FDF7EF',       // Warm cream
-//   border: '#e2e3dd',
-//   text: '#263b32',            // Deep forest text
-//   textLight: '#53645a',
-//   textMuted: '#8a9284',
-//   paid: '#5b7d4f',            // Deep natural green
-//   unpaid: '#a14b3a',          // Deep terracotta
-//   partial: '#a67a2e'          // Deep amber
+//   lightGray: '#F2F1E6',
+//   border: '#e6e4d8',
+//   text: '#1a1a1a',
+//   textLight: '#333333',
+//   textMuted: '#9a9a9a',
+//   paid: '#4c8a5b',
+//   unpaid: '#a81428',
+//   partial: '#b8860b'
 // };
 
-// // ========== GET COLOR HEX - SUPPORTS BOTH HEX AND COLOR NAMES ==========
+// // ========== GET COLOR HEX ==========
 // const getColorHex = (color) => {
 //   if (!color) return '#CCCCCC';
-
-//   if (color.startsWith('#')) {
-//     return color;
-//   }
+//   if (color.startsWith('#')) return color;
 
 //   const colorMap = {
 //     'red': '#FF0000', 'blue': '#0000FF', 'green': '#00FF00', 'yellow': '#FFFF00',
@@ -82,20 +76,16 @@
 //   };
 
 //   const lowerColor = color.toLowerCase().trim();
-//   if (colorMap[lowerColor]) {
-//     return colorMap[lowerColor];
-//   }
+//   if (colorMap[lowerColor]) return colorMap[lowerColor];
 
 //   for (const [key, value] of Object.entries(colorMap)) {
-//     if (lowerColor.includes(key) || key.includes(lowerColor)) {
-//       return value;
-//     }
+//     if (lowerColor.includes(key) || key.includes(lowerColor)) return value;
 //   }
 
 //   return '#CCCCCC';
 // };
 
-// // ========== LOAD LOGO FROM FILE SYSTEM ==========
+// // ========== LOAD LOCAL IMAGE FROM DISK ==========
 // const loadLocalImageToBase64 = (imagePath) => {
 //   try {
 //     const possiblePaths = [
@@ -126,9 +116,109 @@
 //   }
 // };
 
+// // ========== FETCH FOOTER DATA (for logo) ==========
+// const fetchFooterData = async () => {
+//   try {
+//     const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+//     const response = await fetch(`${API_URL}/api/footer`, { cache: 'no-store' });
+//     const data = await response.json();
+
+//     if (data.success && data.data && data.data.company) {
+//       return data.data.company;
+//     }
+//     return null;
+//   } catch (error) {
+//     console.error('Error fetching footer data:', error);
+//     return null;
+//   }
+// };
+
+// // ========== URL → BASE64 (server-side) ==========
+// const urlToBase64 = async (imageUrl) => {
+//   try {
+//     if (!imageUrl) return null;
+//     if (imageUrl.startsWith('data:image')) return imageUrl;
+
+//     // If it's a relative path like /images/logo3.png, try to read it from public/
+//     if (imageUrl.startsWith('/')) {
+//       const localPath = path.join(process.cwd(), 'public', imageUrl);
+//       if (fs.existsSync(localPath)) {
+//         const imageBuffer = fs.readFileSync(localPath);
+//         const ext = path.extname(localPath).toLowerCase();
+//         const mimeType = ext === '.png' ? 'image/png' :
+//                         ext === '.jpg' || ext === '.jpeg' ? 'image/jpeg' :
+//                         ext === '.svg' ? 'image/svg+xml' : 'image/png';
+//         return `data:${mimeType};base64,${imageBuffer.toString('base64')}`;
+//       }
+//     }
+
+//     // Otherwise fetch it as URL (Cloudinary, etc.)
+//     const response = await fetch(imageUrl);
+//     if (!response.ok) {
+//       console.warn(`Failed to fetch logo from URL: ${imageUrl}`);
+//       return null;
+//     }
+//     const arrayBuffer = await response.arrayBuffer();
+//     const buffer = Buffer.from(arrayBuffer);
+//     const contentType = response.headers.get('content-type') || 'image/png';
+//     return `data:${contentType};base64,${buffer.toString('base64')}`;
+//   } catch (error) {
+//     console.error('Error converting image URL to base64:', error);
+//     return null;
+//   }
+// };
+
+// // ========== LOAD LOGO (footer → local fallback) ==========
+// const loadLogoBase64 = async () => {
+//   // 1st: try footer API
+//   try {
+//     const footerCompany = await fetchFooterData();
+//     if (footerCompany && footerCompany.logoUrl) {
+//       const base64 = await urlToBase64(footerCompany.logoUrl);
+//       if (base64) {
+//         console.log('✅ Logo loaded from footer API');
+//         return base64;
+//       }
+//     }
+//   } catch (error) {
+//     console.warn('Footer logo failed, trying local file:', error);
+//   }
+
+//   // 2nd: local file fallback
+//   return loadLocalImageToBase64('logo.png');
+// };
+
+// // ========== FETCH CONTACT INFO (phone, email, address) ==========
+// const fetchContactInfo = async () => {
+//   try {
+//     const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+//     const response = await fetch(`${API_URL}/api/contact`, { cache: 'no-store' });
+//     const data = await response.json();
+
+//     if (data.success && data.data && Array.isArray(data.data.quickContacts)) {
+//       const findContact = (iconName) =>
+//         data.data.quickContacts.find((c) => c.icon === iconName);
+
+//       const phoneCard = findContact('FaPhone');
+//       const emailCard = findContact('FaEnvelope');
+//       const addressCard = findContact('FaMapMarkerAlt');
+
+//       return {
+//         phone: phoneCard?.value || '+8801XXXXXXXXX',
+//         email: emailCard?.value || 'info@nishitas.com',
+//         address: addressCard?.value || 'Dhaka, Bangladesh',
+//       };
+//     }
+//     return null;
+//   } catch (error) {
+//     console.error('Error fetching contact info:', error);
+//     return null;
+//   }
+// };
+
 // // Get company initials for logo fallback
 // const getCompanyInitials = (companyName) => {
-//   if (!companyName) return 'BB';
+//   if (!companyName) return 'NC';
 //   return companyName
 //     .split(' ')
 //     .map(word => word[0])
@@ -165,31 +255,30 @@
 // // ========== GET STATUS COLOR ==========
 // const getStatusColor = (status) => {
 //   const colors = {
-//     'placed': '#65705d',
-//     'follow_up': '#65705d',
-//     'accepted': '#65705d',
-//     'approved': '#65705d',
-//     'ready_to_ship': '#65705d',
-//     'courier_assigned': '#65705d',
-//     'rejected': '#a14b3a',
-//     'cancelled': '#a14b3a',
-//     'reminder': '#a67a2e',
-//     'processing': '#65705d',
-//     'shipped': '#65705d',
-//     'out_for_delivery': '#a67a2e',
-//     'delivered': '#5b7d4f',
-//     'refunded': '#8a9284',
-//     'failed': '#a14b3a',
-//     'hold': '#a67a2e',
-//     'partial_delivery': '#a67a2e',
-//     'returned': '#7a5c8c'
+//     'placed': '#CF1B34',
+//     'follow_up': '#CF1B34',
+//     'accepted': '#CF1B34',
+//     'approved': '#CF1B34',
+//     'ready_to_ship': '#CF1B34',
+//     'courier_assigned': '#CF1B34',
+//     'rejected': '#a81428',
+//     'cancelled': '#a81428',
+//     'reminder': '#b8860b',
+//     'processing': '#CF1B34',
+//     'shipped': '#CF1B34',
+//     'out_for_delivery': '#b8860b',
+//     'delivered': '#4c8a5b',
+//     'refunded': '#6b6b6b',
+//     'failed': '#a81428',
+//     'hold': '#b8860b',
+//     'partial_delivery': '#b8860b',
+//     'returned': '#8a5c8c'
 //   };
-//   return colors[status] || '#65705d';
+//   return colors[status] || '#CF1B34';
 // };
 
 // // ============================================================
-// // ✅ GROUP ITEMS BY PRODUCT WITH NESTED VARIANTS
-// // Mirrors the client-side / email grouping logic
+// // ✅ GROUP ITEMS BY PRODUCT
 // // ============================================================
 // const groupItemsForPDF = (items) => {
 //   if (!items || items.length === 0) return [];
@@ -197,7 +286,6 @@
 //   const productGroups = {};
 
 //   items.forEach((item) => {
-//     // Resolve productId
 //     let productId = item.productId;
 //     if (productId && typeof productId === 'object' && productId._id) {
 //       productId = productId._id.toString();
@@ -236,9 +324,7 @@
 //       item.selectedColor !== '' &&
 //       item.selectedColor !== 'undefined';
 
-//     // ============================================================
-//     // CASE 1: NESTED variantDetails[] (from Order schema)
-//     // ============================================================
+//     // CASE 1: NESTED variantDetails
 //     if (item.variantDetails && Array.isArray(item.variantDetails) && item.variantDetails.length > 0) {
 //       group.hasVariants = true;
 
@@ -272,9 +358,7 @@
 //             isHeader: isHeaderOnly
 //           });
 
-//           if (variant.quantity > 0) {
-//             group.totalQuantity += variant.quantity;
-//           }
+//           if (variant.quantity > 0) group.totalQuantity += variant.quantity;
 
 //           variant.subVariants.forEach((sub) => {
 //             const subPrice = sub.subVariantDiscountPrice > 0
@@ -327,9 +411,7 @@
 //       return;
 //     }
 
-//     // ============================================================
-//     // CASE 2: FLAT VARIANT FIELDS (fallback for older data)
-//     // ============================================================
+//     // CASE 2: FLAT VARIANT FIELDS
 //     const isSubVariant = !!(item.subVariantId && item.subVariantId !== 'null' && item.subVariantId !== '');
 //     const isVariant = !!(item.variantId && item.variantId !== 'null' && item.variantId !== '');
 
@@ -369,9 +451,7 @@
 //       return;
 //     }
 
-//     // ============================================================
-//     // CASE 3: COLOR ITEMS (no variants)
-//     // ============================================================
+//     // CASE 3: COLOR ITEMS
 //     if (item.colors && Array.isArray(item.colors) && item.colors.length > 0) {
 //       const validColors = item.colors.filter(c =>
 //         c && c.color && c.color !== 'null' && c.color !== '' && c.color !== 'undefined'
@@ -386,11 +466,7 @@
 //           if (existing) {
 //             existing.quantity += qty;
 //           } else {
-//             group.colorRows.push({
-//               color: c.color,
-//               quantity: qty,
-//               price: p
-//             });
+//             group.colorRows.push({ color: c.color, quantity: qty, price: p });
 //           }
 //           group.totalQuantity += qty;
 //         });
@@ -416,9 +492,7 @@
 //       return;
 //     }
 
-//     // ============================================================
-//     // CASE 4: BASE (no color, no variant)
-//     // ============================================================
+//     // CASE 4: BASE
 //     group.baseRows.push({
 //       quantity: item.quantity || 0,
 //       price: item.discountPrice || item.regularPrice || 0
@@ -430,15 +504,12 @@
 // };
 
 // // ============================================================
-// // ✅ BUILD FLAT ROW LIST FOR A PRODUCT GROUP
+// // ✅ BUILD FLAT ROW LIST
 // // ============================================================
 // const buildRowsForGroup = (group) => {
 //   const rows = [];
 //   const hasVariants = group.variantRows.length > 0;
 
-//   // ------------------------------------------------------------
-//   // CASE A: Product HAS variants
-//   // ------------------------------------------------------------
 //   if (hasVariants) {
 //     let productTotal = 0;
 //     let productQty = 0;
@@ -474,7 +545,6 @@
 //       image: group.image
 //     });
 
-//     // Base rows (rare alongside variants)
 //     group.baseRows.forEach((br) => {
 //       rows.push({
 //         name: group.productName,
@@ -494,7 +564,6 @@
 //       });
 //     });
 
-//     // Color rows (rare alongside variants)
 //     group.colorRows.forEach((c) => {
 //       rows.push({
 //         name: group.productName,
@@ -514,7 +583,6 @@
 //       });
 //     });
 
-//     // Group variant rows by variantId
 //     const variantGroups = {};
 //     group.variantRows.forEach(v => {
 //       const key = v.variantId || 'unknown';
@@ -555,11 +623,7 @@
 //         });
 //       });
 //     });
-//   }
-//   // ------------------------------------------------------------
-//   // CASE B: Product has NO variants
-//   // ------------------------------------------------------------
-//   else {
+//   } else {
 //     group.baseRows.forEach((br) => {
 //       rows.push({
 //         name: group.productName,
@@ -604,6 +668,9 @@
 //   return rows;
 // };
 
+// // ============================================================
+// // ✅ MAIN GENERATOR
+// // ============================================================
 // const generateInvoicePDF = async (order) => {
 //   try {
 //     const doc = new jsPDF({
@@ -618,23 +685,38 @@
 //     const contentWidth = pageWidth - (2 * margin);
 //     let yPos = margin;
 
-//     // ==================== LOAD LOGO ====================
+//     // ========== LOAD LOGO (footer → local fallback) ==========
 //     let companyLogoBase64 = null;
 //     try {
-//       console.log('🖼️ Looking for logo...');
-//       companyLogoBase64 = loadLocalImageToBase64('logo.png');
+//       companyLogoBase64 = await loadLogoBase64();
 //       if (companyLogoBase64) {
 //         console.log('✅ Logo loaded successfully');
 //       } else {
-//         console.warn('⚠️ Logo not found, using initials fallback');
+//         console.warn('⚠️ No logo found, using initials fallback');
 //       }
 //     } catch (error) {
 //       console.error('Failed to load logo:', error);
 //     }
 
+//     // ========== FETCH CONTACT INFO ==========
+//     let contactInfo = {
+//       phone: '+8801XXXXXXXXX',
+//       email: 'info@nishitas.com',
+//       address: 'Dhaka, Bangladesh'
+//     };
+
+//     try {
+//       const fetched = await fetchContactInfo();
+//       if (fetched) {
+//         contactInfo = fetched;
+//         console.log('✅ Contact info loaded:', contactInfo);
+//       }
+//     } catch (error) {
+//       console.warn('Failed to load contact info, using defaults:', error);
+//     }
+
 //     // ==================== HEADER ====================
-//     // Deep sage green header bar
-//     doc.setFillColor(101, 112, 93);   // #65705d
+//     doc.setFillColor(207, 27, 52); // #CF1B34
 //     doc.rect(0, 0, pageWidth, 32, 'F');
 
 //     doc.setFillColor(COLORS.white);
@@ -644,43 +726,39 @@
 //     const logoX = margin + 5;
 //     const logoY = yPos + 4;
 
-//     // Logo or initials
 //     if (companyLogoBase64) {
 //       try {
 //         doc.addImage(companyLogoBase64, 'PNG', logoX, logoY, logoSize, logoSize);
-//         console.log('✅ Logo displayed in PDF');
 //       } catch (error) {
-//         console.error('Error displaying logo in PDF:', error.message);
-//         const initials = getCompanyInitials('Beauty Bucket');
-//         doc.setFillColor(101, 112, 93);   // #65705d
+//         console.error('Error adding logo:', error.message);
+//         const initials = getCompanyInitials("Nishita's Creation");
+//         doc.setFillColor(207, 27, 52);
 //         doc.roundedRect(logoX, logoY, logoSize, logoSize, 2, 2, 'F');
 //         doc.setFontSize(9);
 //         doc.setFont('helvetica', 'bold');
 //         doc.setTextColor(COLORS.white);
-//         doc.text(initials, logoX + logoSize/2, logoY + logoSize/2 + 1, { align: 'center' });
+//         doc.text(initials, logoX + logoSize / 2, logoY + logoSize / 2 + 1, { align: 'center' });
 //       }
 //     } else {
-//       const initials = getCompanyInitials('Beauty Bucket');
-//       doc.setFillColor(101, 112, 93);   // #65705d
+//       const initials = getCompanyInitials("Nishita's Creation");
+//       doc.setFillColor(207, 27, 52);
 //       doc.roundedRect(logoX, logoY, logoSize, logoSize, 2, 2, 'F');
 //       doc.setFontSize(9);
 //       doc.setFont('helvetica', 'bold');
 //       doc.setTextColor(COLORS.white);
-//       doc.text(initials, logoX + logoSize/2, logoY + logoSize/2 + 1, { align: 'center' });
+//       doc.text(initials, logoX + logoSize / 2, logoY + logoSize / 2 + 1, { align: 'center' });
 //     }
 
 //     const companyX = logoX + logoSize + 8;
 
-//     // "Beauty Bucket" with colored split
 //     doc.setFontSize(12);
 //     doc.setFont('helvetica', 'bold');
+//     doc.setTextColor(26, 26, 26);
+//     doc.text("Nishita's", companyX, logoY + 4);
 
-//     doc.setTextColor(38, 59, 50);   // #263b32
-//     doc.text('Beauty', companyX, logoY + 4);
-
-//     const beautyWidth = doc.getTextWidth('Beauty');
-//     doc.setTextColor(101, 112, 93);   // #65705d
-//     doc.text('Bucket', companyX + beautyWidth, logoY + 4);
+//     const brandWidth = doc.getTextWidth("Nishita's");
+//     doc.setTextColor(207, 27, 52);
+//     doc.text(' Creation', companyX + brandWidth, logoY + 4);
 
 //     doc.setFontSize(7);
 //     doc.setFont('helvetica', 'normal');
@@ -690,13 +768,13 @@
 //     doc.text('Contact: ', companyX, logoY + 9);
 //     const contactLabelWidth = doc.getTextWidth('Contact: ');
 //     doc.setFont('helvetica', 'normal');
-//     doc.text('+8801XXXXXXXXX', companyX + contactLabelWidth, logoY + 9);
+//     doc.text(contactInfo.phone, companyX + contactLabelWidth, logoY + 9);
 
 //     doc.setFontSize(6.5);
-//     doc.text('info@beautybucket.com', companyX, logoY + 13);
+//     doc.text(contactInfo.email, companyX, logoY + 13);
 
 //     doc.setFontSize(6);
-//     const companyAddressLines = doc.splitTextToSize('Mirpur DOHS, Dhaka, Bangladesh', 70);
+//     const companyAddressLines = doc.splitTextToSize(contactInfo.address, 70);
 //     doc.text(companyAddressLines, companyX, logoY + 17);
 
 //     const rightAlignX = pageWidth - margin - 5;
@@ -707,7 +785,6 @@
 //     const invoiceNoText = `INVOICE NO: `;
 //     const orderNumber = order.orderNumber || order._id.slice(-8).toUpperCase();
 //     doc.text(invoiceNoText, rightAlignX - doc.getTextWidth(invoiceNoText + orderNumber), yPos + 8);
-//     doc.setFont('helvetica', 'bold');
 //     doc.setTextColor(COLORS.text);
 //     doc.text(orderNumber, rightAlignX, yPos + 8, { align: 'right' });
 
@@ -733,30 +810,9 @@
 
 //     const customerColWidth = (contentWidth / 2) - 3;
 //     const addressColWidth = (contentWidth / 2) - 3;
+//     const colHeight = 40;
 
-//     let leftColHeight = 25;
-//     let rightColHeight = 25;
-
-//     const customerInfoLines = [
-//       `Name: ${order.customerInfo.fullName || 'N/A'}`,
-//       order.customerInfo.email ? `Email: ${order.customerInfo.email}` : null,
-//       `Phone: ${order.customerInfo.phone || 'N/A'}`,
-//       `Address: ${order.customerInfo.address || 'N/A'}`
-//     ].filter(Boolean);
-//     leftColHeight = Math.max(leftColHeight, 10 + (customerInfoLines.length * 4.5));
-
-//     const deliveryAddressLines = [
-//       order.customerInfo.area ? `Area/Union: ${order.customerInfo.area}` : null,
-//       order.customerInfo.zone ? `Upazila/Thana: ${order.customerInfo.zone}` : null,
-//       order.customerInfo.city ? `District/City: ${order.customerInfo.city}` : null,
-//       order.customerInfo.division ? `Division: ${order.customerInfo.division}` : null,
-//     ].filter(Boolean);
-//     rightColHeight = Math.max(rightColHeight, 10 + (deliveryAddressLines.length * 4.5));
-
-//     const colHeight = Math.max(leftColHeight, rightColHeight, 35);
-
-//     // Left Column - Customer Info  (warm cream background)
-//     doc.setFillColor(253, 247, 239);   // #FDF7EF
+//     doc.setFillColor(242, 241, 230);
 //     doc.roundedRect(margin, yPos, customerColWidth, colHeight, 2, 2, 'F');
 
 //     doc.setFontSize(8);
@@ -792,16 +848,14 @@
 //     doc.setFont('helvetica', 'bold');
 //     doc.text('Address:', margin + 5, leftY);
 //     doc.setFont('helvetica', 'normal');
-//     const addressValue = order.customerInfo.address || 'N/A';
-//     const addressLines = doc.splitTextToSize(addressValue, customerColWidth - 35);
+//     const addressLines = doc.splitTextToSize(order.customerInfo.address || 'N/A', customerColWidth - 35);
 //     for (let i = 0; i < addressLines.length; i++) {
-//       const xPos = i === 0 ? margin + 30 : margin + 5 + 5;
+//       const xPos = i === 0 ? margin + 30 : margin + 10;
 //       doc.text(addressLines[i], xPos, leftY + (i * 4));
 //     }
 
-//     // Right Column - Delivery Address  (warm cream background)
 //     const addressColX = margin + customerColWidth + 6;
-//     doc.setFillColor(253, 247, 239);   // #FDF7EF
+//     doc.setFillColor(242, 241, 230);
 //     doc.roundedRect(addressColX, yPos, addressColWidth, colHeight, 2, 2, 'F');
 
 //     doc.setFontSize(8);
@@ -855,7 +909,6 @@
 //     doc.text('ORDER ITEMS', margin, yPos);
 //     yPos += 5;
 
-//     // ========== COLUMN POSITIONS (no Color column) ==========
 //     const colPositions = {
 //       item: margin + 3,
 //       product: margin + 10,
@@ -865,12 +918,11 @@
 //       total: margin + contentWidth - 8
 //     };
 
-//     // Draw table header function (used for page breaks)
 //     const drawTableHeader = () => {
-//       doc.setFillColor(101, 112, 93);   // #65705d
+//       doc.setFillColor(207, 27, 52);
 //       doc.rect(margin, yPos, contentWidth, 7, 'F');
 
-//       doc.setFontSize(6.5);
+//       doc.setFontSize(7);
 //       doc.setFont('helvetica', 'bold');
 //       doc.setTextColor(COLORS.white);
 
@@ -889,17 +941,14 @@
 //     let rowCount = 0;
 //     let productIndex = 0;
 
-//     // ========== GROUP ITEMS BY PRODUCT ==========
 //     const groupedItems = groupItemsForPDF(order.items || []);
 
 //     groupedItems.forEach((group) => {
 //       productIndex++;
 //       const groupRows = buildRowsForGroup(group);
-
 //       const rowHeight = 7;
 
 //       groupRows.forEach((row) => {
-//         // Page break check
 //         if (yPos + rowHeight > pageHeight - 55) {
 //           doc.addPage();
 //           yPos = margin + 10;
@@ -913,24 +962,21 @@
 //         const hidePrice = row.showPrice === false || isHeaderOnly;
 //         const hideTotal = row.showTotal === false || isHeaderOnly;
 
-//         // Row background (alternating) - warm cream
 //         if (rowCount % 2 === 0) {
-//           doc.setFillColor(253, 247, 239);   // #FDF7EF
+//           doc.setFillColor(242, 241, 230);
 //           doc.rect(margin, yPos - 2, contentWidth, rowHeight, 'F');
 //         }
 
-//         // Indent-based sage tint
 //         if (indent === 2) {
-//           doc.setFillColor(240, 243, 236);
+//           doc.setFillColor(248, 235, 237);
 //           doc.rect(margin, yPos - 2, contentWidth, rowHeight, 'F');
 //         } else if (indent === 1) {
-//           doc.setFillColor(247, 249, 244);
+//           doc.setFillColor(252, 244, 245);
 //           doc.rect(margin, yPos - 2, contentWidth, rowHeight, 'F');
 //         }
 
 //         const textY = yPos + 4;
 
-//         // ===== # column =====
 //         doc.setFontSize(6.5);
 //         doc.setFont('helvetica', 'normal');
 //         doc.setTextColor(COLORS.text);
@@ -938,12 +984,10 @@
 //           doc.text(productIndex.toString(), colPositions.item, textY);
 //         }
 
-//         // ===== Product / Variant column =====
 //         let nameX = colPositions.product;
 //         if (indent === 1) nameX += 4;
 //         if (indent === 2) nameX += 8;
 
-//         // Arrow marker for indent (ASCII only - jsPDF helvetica can't render ▸ / →)
 //         if (indent > 0) {
 //           doc.setTextColor(COLORS.textMuted);
 //           doc.setFontSize(6);
@@ -952,13 +996,12 @@
 //           doc.setFontSize(6.5);
 //         }
 
-//         // Product name
 //         const nameFont = isProductHeader ? 'bold' : 'normal';
 //         doc.setFont('helvetica', nameFont);
 //         doc.setTextColor(
 //           isProductHeader ? COLORS.text :
-//           indent === 1 ? '#4e5b53' :   // deep sage for variant
-//           indent === 2 ? '#7a857a' :   // muted sage for sub-variant
+//           indent === 1 ? '#a81428' :
+//           indent === 2 ? '#6b6b6b' :
 //           COLORS.text
 //         );
 
@@ -972,7 +1015,6 @@
 //         }
 //         doc.text(displayName, nameX, textY);
 
-//         // ===== Unit column =====
 //         if (!isHeaderOnly) {
 //           doc.setFont('helvetica', 'normal');
 //           doc.setTextColor(COLORS.textLight);
@@ -980,7 +1022,6 @@
 //           doc.setTextColor(COLORS.text);
 //         }
 
-//         // ===== Qty column =====
 //         if (isHeaderOnly) {
 //           doc.setTextColor(COLORS.textMuted);
 //           doc.text('-', colPositions.qty, textY, { align: 'right' });
@@ -991,7 +1032,6 @@
 //           doc.text((row.quantity || 0).toString(), colPositions.qty, textY, { align: 'right' });
 //         }
 
-//         // ===== Price column (discounted only) =====
 //         if (hidePrice) {
 //           doc.setTextColor(COLORS.textMuted);
 //           doc.text('-', colPositions.price, textY, { align: 'right' });
@@ -1002,7 +1042,6 @@
 //           doc.text(formatPrice(row.price), colPositions.price, textY, { align: 'right' });
 //         }
 
-//         // ===== Total column =====
 //         if (hideTotal) {
 //           doc.setTextColor(COLORS.textMuted);
 //           doc.text('-', colPositions.total, textY, { align: 'right' });
@@ -1025,14 +1064,13 @@
 //     const summaryWidth = 85;
 //     const summaryX = pageWidth - margin - summaryWidth;
 
-//     // Page break if summary wouldn't fit
 //     if (yPos + 55 > pageHeight - 20) {
 //       doc.addPage();
 //       yPos = margin + 10;
 //     }
 
-//     doc.setFillColor(253, 247, 239);   // #FDF7EF
-//     doc.setDrawColor(101, 112, 93);    // #65705d
+//     doc.setFillColor(242, 241, 230);
+//     doc.setDrawColor(207, 27, 52);
 //     doc.setLineWidth(0.3);
 //     doc.roundedRect(summaryX, yPos, summaryWidth, 50, 2, 2, 'FD');
 
@@ -1079,7 +1117,6 @@
 //     doc.text('TOTAL:', summaryX + 3, summaryY);
 //     doc.text(formatPrice(total), summaryX + summaryWidth - 3, summaryY, { align: 'right' });
 
-//     // Payment status
 //     summaryY += 5;
 //     doc.setFontSize(5.5);
 //     doc.setFont('helvetica', 'normal');
@@ -1130,10 +1167,10 @@
 //     doc.setFont('helvetica', 'normal');
 //     doc.setTextColor(COLORS.textMuted);
 
-//     doc.text('Thank you for shopping with Beauty Bucket!', pageWidth / 2, footerY, { align: 'center' });
-//     doc.text('For any queries, contact us at support@beautybucket.com', pageWidth / 2, footerY + 4, { align: 'center' });
+//     doc.text("Thank you for shopping with Nishita's Creation!", pageWidth / 2, footerY, { align: 'center' });
+//     doc.text(`For any queries, contact us at ${contactInfo.email}`, pageWidth / 2, footerY + 4, { align: 'center' });
 
-//     // ==================== RETURN PDF BUFFER ====================
+//     // ==================== RETURN BUFFER ====================
 //     const pdfBuffer = doc.output('arraybuffer');
 
 //     return {
@@ -1152,7 +1189,7 @@
 
 
 
-// utils/pdfGenerator.js - Nishita's Creation branding
+// utils/pdfGenerator.js - Anime Kido branding
 // CommonJS (server-side) version
 const { jsPDF } = require('jspdf');
 require('jspdf-autotable');
@@ -1181,23 +1218,28 @@ const formatDate = (dateString) => {
   });
 };
 
-// ========== NISHITA'S COLORS - RED / BLACK / WHITE THEME ==========
+// ========== ANIME KIDO COLORS — TEAL / BLUE / SUNNY THEME ==========
 const COLORS = {
-  primary: '#CF1B34',
-  primaryLight: '#e33a52',
-  primaryDark: '#a81428',
-  secondary: '#1a1a1a',
-  accent: '#6b6b6b',
-  blush: '#e6e4d8',
+  brand: '#2E696E',        // Primary teal (header)
+  brandDark: '#25565b',    // Deep teal
+  brandLight: '#D4EDEE',   // Soft teal
+  blue: '#3279B7',         // Accent blue
+  blueDark: '#245B8A',     // Deep blue
+  blueLight: '#E6F4FA',    // Sky light
+  sunnyGlow: '#FFF1BA',    // Sunny accent
+  peachGlow: '#FFEEE1',    // Peach accent
+  mintGlow: '#D0FAE7',     // Mint accent
+  skyDeep: '#D4EFF7',      // Sky deep
+  skyForm: '#EFF8FC',      // Form surface
   white: '#FFFFFF',
-  lightGray: '#F2F1E6',
-  border: '#e6e4d8',
-  text: '#1a1a1a',
-  textLight: '#333333',
-  textMuted: '#9a9a9a',
-  paid: '#4c8a5b',
-  unpaid: '#a81428',
-  partial: '#b8860b'
+  lightGray: '#F8FBFB',    // Page-soft background
+  border: '#e5e7eb',       // Hairline
+  text: '#1f2937',         // Ink
+  textLight: '#6b7280',    // Muted gray
+  textMuted: '#9ca3af',    // Soft gray
+  paid: '#406657',         // Success green
+  unpaid: '#BA1A1A',       // Danger red
+  partial: '#b8860b'       // Amber
 };
 
 // ========== GET COLOR HEX ==========
@@ -1357,9 +1399,9 @@ const fetchContactInfo = async () => {
       const addressCard = findContact('FaMapMarkerAlt');
 
       return {
-        phone: phoneCard?.value || '+8801XXXXXXXXX',
-        email: emailCard?.value || 'info@nishitas.com',
-        address: addressCard?.value || 'Dhaka, Bangladesh',
+        phone: phoneCard?.value || '01747-708644',
+        email: emailCard?.value || 'support@animekido.com',
+        address: addressCard?.value || 'Rayerbag, Kodomtoli, Jatrabari, Dhaka, Bangladesh',
       };
     }
     return null;
@@ -1371,7 +1413,7 @@ const fetchContactInfo = async () => {
 
 // Get company initials for logo fallback
 const getCompanyInitials = (companyName) => {
-  if (!companyName) return 'NC';
+  if (!companyName) return 'AK';
   return companyName
     .split(' ')
     .map(word => word[0])
@@ -1408,30 +1450,30 @@ const getStatusLabel = (status) => {
 // ========== GET STATUS COLOR ==========
 const getStatusColor = (status) => {
   const colors = {
-    'placed': '#CF1B34',
-    'follow_up': '#CF1B34',
-    'accepted': '#CF1B34',
-    'approved': '#CF1B34',
-    'ready_to_ship': '#CF1B34',
-    'courier_assigned': '#CF1B34',
-    'rejected': '#a81428',
-    'cancelled': '#a81428',
+    'placed': '#2E696E',
+    'follow_up': '#2E696E',
+    'accepted': '#2E696E',
+    'approved': '#2E696E',
+    'ready_to_ship': '#2E696E',
+    'courier_assigned': '#2E696E',
+    'rejected': '#BA1A1A',
+    'cancelled': '#BA1A1A',
     'reminder': '#b8860b',
-    'processing': '#CF1B34',
-    'shipped': '#CF1B34',
+    'processing': '#2E696E',
+    'shipped': '#3279B7',
     'out_for_delivery': '#b8860b',
-    'delivered': '#4c8a5b',
-    'refunded': '#6b6b6b',
-    'failed': '#a81428',
+    'delivered': '#406657',
+    'refunded': '#6b7280',
+    'failed': '#BA1A1A',
     'hold': '#b8860b',
     'partial_delivery': '#b8860b',
     'returned': '#8a5c8c'
   };
-  return colors[status] || '#CF1B34';
+  return colors[status] || '#2E696E';
 };
 
 // ============================================================
-// ✅ GROUP ITEMS BY PRODUCT
+// GROUP ITEMS BY PRODUCT
 // ============================================================
 const groupItemsForPDF = (items) => {
   if (!items || items.length === 0) return [];
@@ -1657,7 +1699,7 @@ const groupItemsForPDF = (items) => {
 };
 
 // ============================================================
-// ✅ BUILD FLAT ROW LIST
+// BUILD FLAT ROW LIST
 // ============================================================
 const buildRowsForGroup = (group) => {
   const rows = [];
@@ -1822,7 +1864,7 @@ const buildRowsForGroup = (group) => {
 };
 
 // ============================================================
-// ✅ MAIN GENERATOR
+// MAIN GENERATOR
 // ============================================================
 const generateInvoicePDF = async (order) => {
   try {
@@ -1853,9 +1895,9 @@ const generateInvoicePDF = async (order) => {
 
     // ========== FETCH CONTACT INFO ==========
     let contactInfo = {
-      phone: '+8801XXXXXXXXX',
-      email: 'info@nishitas.com',
-      address: 'Dhaka, Bangladesh'
+      phone: '01747-708644',
+      email: 'support@animekido.com',
+      address: 'Rayerbag, Kodomtoli, Jatrabari, Dhaka, Bangladesh'
     };
 
     try {
@@ -1869,49 +1911,84 @@ const generateInvoicePDF = async (order) => {
     }
 
     // ==================== HEADER ====================
-    doc.setFillColor(207, 27, 52); // #CF1B34
+    // Solid teal top section (#2E696E)
+    doc.setFillColor(46, 105, 110); // #2E696E
     doc.rect(0, 0, pageWidth, 32, 'F');
 
+    // White card on top of the teal bar
     doc.setFillColor(COLORS.white);
     doc.roundedRect(margin, yPos, contentWidth, 26, 2, 2, 'F');
 
-    const logoSize = 18;
+    const logoBoxSize = 18;          // 18mm × 18mm max box
     const logoX = margin + 5;
     const logoY = yPos + 4;
 
-    if (companyLogoBase64) {
+    // ---- Draw logo preserving aspect ratio (no vertical/horizontal stretch) ----
+    const drawLogoPreservingAspect = (base64, boxX, boxY, boxSize) => {
       try {
-        doc.addImage(companyLogoBase64, 'PNG', logoX, logoY, logoSize, logoSize);
-      } catch (error) {
-        console.error('Error adding logo:', error.message);
-        const initials = getCompanyInitials("Nishita's Creation");
-        doc.setFillColor(207, 27, 52);
-        doc.roundedRect(logoX, logoY, logoSize, logoSize, 2, 2, 'F');
-        doc.setFontSize(9);
-        doc.setFont('helvetica', 'bold');
-        doc.setTextColor(COLORS.white);
-        doc.text(initials, logoX + logoSize / 2, logoY + logoSize / 2 + 1, { align: 'center' });
+        // Get natural pixel dimensions from the data URL (works for PNG/JPG)
+        const imgProps = doc.getImageProperties(base64);
+        const natW = imgProps.width || 1;
+        const natH = imgProps.height || 1;
+        const ratio = natW / natH;
+
+        let drawW = boxSize;
+        let drawH = boxSize;
+
+        if (ratio > 1) {
+          // Wider than tall → width is the constraint
+          drawW = boxSize;
+          drawH = boxSize / ratio;
+        } else {
+          // Taller than wide → height is the constraint
+          drawH = boxSize;
+          drawW = boxSize * ratio;
+        }
+
+        // Center inside the box
+        const offsetX = boxX + (boxSize - drawW) / 2;
+        const offsetY = boxY + (boxSize - drawH) / 2;
+
+        // Detect format for addImage (PNG works for most; JPG needs 'JPEG')
+        const fmt = base64.startsWith('data:image/jpeg') || base64.startsWith('data:image/jpg')
+          ? 'JPEG'
+          : 'PNG';
+
+        doc.addImage(base64, fmt, offsetX, offsetY, drawW, drawH);
+        return true;
+      } catch (err) {
+        console.error('Error drawing logo with aspect ratio:', err.message);
+        return false;
       }
-    } else {
-      const initials = getCompanyInitials("Nishita's Creation");
-      doc.setFillColor(207, 27, 52);
-      doc.roundedRect(logoX, logoY, logoSize, logoSize, 2, 2, 'F');
+    };
+
+    const drawInitialsFallback = () => {
+      const initials = getCompanyInitials('Anime Kido');
+      doc.setFillColor(46, 105, 110); // #2E696E
+      doc.roundedRect(logoX, logoY, logoBoxSize, logoBoxSize, 2, 2, 'F');
       doc.setFontSize(9);
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(COLORS.white);
-      doc.text(initials, logoX + logoSize / 2, logoY + logoSize / 2 + 1, { align: 'center' });
+      doc.text(initials, logoX + logoBoxSize / 2, logoY + logoBoxSize / 2 + 1, { align: 'center' });
+    };
+
+    if (companyLogoBase64) {
+      const ok = drawLogoPreservingAspect(companyLogoBase64, logoX, logoY, logoBoxSize);
+      if (!ok) drawInitialsFallback();
+    } else {
+      drawInitialsFallback();
     }
 
-    const companyX = logoX + logoSize + 8;
+    const companyX = logoX + logoBoxSize + 8;
 
     doc.setFontSize(12);
     doc.setFont('helvetica', 'bold');
-    doc.setTextColor(26, 26, 26);
-    doc.text("Nishita's", companyX, logoY + 4);
+    doc.setTextColor(31, 41, 55); // #1f2937
+    doc.text('Anime', companyX, logoY + 4);
 
-    const brandWidth = doc.getTextWidth("Nishita's");
-    doc.setTextColor(207, 27, 52);
-    doc.text(' Creation', companyX + brandWidth, logoY + 4);
+    const brandWidth = doc.getTextWidth('Anime');
+    doc.setTextColor(46, 105, 110); // #2E696E teal
+    doc.text(' Kido', companyX + brandWidth, logoY + 4);
 
     doc.setFontSize(7);
     doc.setFont('helvetica', 'normal');
@@ -1934,7 +2011,7 @@ const generateInvoicePDF = async (order) => {
 
     doc.setFontSize(8);
     doc.setFont('helvetica', 'bold');
-    doc.setTextColor(COLORS.primary);
+    doc.setTextColor(COLORS.brand);
     const invoiceNoText = `INVOICE NO: `;
     const orderNumber = order.orderNumber || order._id.slice(-8).toUpperCase();
     doc.text(invoiceNoText, rightAlignX - doc.getTextWidth(invoiceNoText + orderNumber), yPos + 8);
@@ -1965,12 +2042,13 @@ const generateInvoicePDF = async (order) => {
     const addressColWidth = (contentWidth / 2) - 3;
     const colHeight = 40;
 
-    doc.setFillColor(242, 241, 230);
+    // Customer info card — sky form surface
+    doc.setFillColor(239, 248, 252); // #EFF8FC
     doc.roundedRect(margin, yPos, customerColWidth, colHeight, 2, 2, 'F');
 
     doc.setFontSize(8);
     doc.setFont('helvetica', 'bold');
-    doc.setTextColor(COLORS.primary);
+    doc.setTextColor(COLORS.brand);
     doc.text('CUSTOMER INFO', margin + 5, yPos + 5);
 
     let leftY = yPos + 10;
@@ -2008,12 +2086,13 @@ const generateInvoicePDF = async (order) => {
     }
 
     const addressColX = margin + customerColWidth + 6;
-    doc.setFillColor(242, 241, 230);
+    // Delivery card — sky form surface
+    doc.setFillColor(239, 248, 252); // #EFF8FC
     doc.roundedRect(addressColX, yPos, addressColWidth, colHeight, 2, 2, 'F');
 
     doc.setFontSize(8);
     doc.setFont('helvetica', 'bold');
-    doc.setTextColor(COLORS.primary);
+    doc.setTextColor(COLORS.brand);
     doc.text('DELIVERY ADDRESS', addressColX + 5, yPos + 5);
 
     let rightY = yPos + 10;
@@ -2072,7 +2151,7 @@ const generateInvoicePDF = async (order) => {
     };
 
     const drawTableHeader = () => {
-      doc.setFillColor(207, 27, 52);
+      doc.setFillColor(46, 105, 110); // #2E696E teal
       doc.rect(margin, yPos, contentWidth, 7, 'F');
 
       doc.setFontSize(7);
@@ -2116,15 +2195,15 @@ const generateInvoicePDF = async (order) => {
         const hideTotal = row.showTotal === false || isHeaderOnly;
 
         if (rowCount % 2 === 0) {
-          doc.setFillColor(242, 241, 230);
+          doc.setFillColor(248, 251, 251); // #F8FBFB soft
           doc.rect(margin, yPos - 2, contentWidth, rowHeight, 'F');
         }
 
         if (indent === 2) {
-          doc.setFillColor(248, 235, 237);
+          doc.setFillColor(255, 238, 225); // #FFEEE1 peach
           doc.rect(margin, yPos - 2, contentWidth, rowHeight, 'F');
         } else if (indent === 1) {
-          doc.setFillColor(252, 244, 245);
+          doc.setFillColor(208, 250, 231); // #D0FAE7 mint
           doc.rect(margin, yPos - 2, contentWidth, rowHeight, 'F');
         }
 
@@ -2153,8 +2232,8 @@ const generateInvoicePDF = async (order) => {
         doc.setFont('helvetica', nameFont);
         doc.setTextColor(
           isProductHeader ? COLORS.text :
-          indent === 1 ? '#a81428' :
-          indent === 2 ? '#6b6b6b' :
+          indent === 1 ? '#2E696E' :
+          indent === 2 ? '#6b7280' :
           COLORS.text
         );
 
@@ -2201,7 +2280,7 @@ const generateInvoicePDF = async (order) => {
           doc.setTextColor(COLORS.text);
         } else {
           doc.setFont('helvetica', 'bold');
-          doc.setTextColor(COLORS.primary);
+          doc.setTextColor(COLORS.brand);
           doc.text(formatPrice(row.rowTotal), colPositions.total, textY, { align: 'right' });
           doc.setTextColor(COLORS.text);
         }
@@ -2222,14 +2301,14 @@ const generateInvoicePDF = async (order) => {
       yPos = margin + 10;
     }
 
-    doc.setFillColor(242, 241, 230);
-    doc.setDrawColor(207, 27, 52);
+    doc.setFillColor(239, 248, 252); // #EFF8FC
+    doc.setDrawColor(46, 105, 110);  // #2E696E
     doc.setLineWidth(0.3);
     doc.roundedRect(summaryX, yPos, summaryWidth, 50, 2, 2, 'FD');
 
     doc.setFontSize(8);
     doc.setFont('helvetica', 'bold');
-    doc.setTextColor(COLORS.primary);
+    doc.setTextColor(COLORS.brand);
     doc.text('SUMMARY', summaryX + 3, yPos + 5);
 
     let summaryY = yPos + 9;
@@ -2258,7 +2337,7 @@ const generateInvoicePDF = async (order) => {
       summaryY += 4.5;
     }
 
-    doc.setDrawColor(COLORS.primary);
+    doc.setDrawColor(COLORS.brand);
     doc.setLineWidth(0.3);
     doc.line(summaryX + 3, summaryY - 1, summaryX + summaryWidth - 3, summaryY - 1);
 
@@ -2266,7 +2345,7 @@ const generateInvoicePDF = async (order) => {
 
     doc.setFontSize(9);
     doc.setFont('helvetica', 'bold');
-    doc.setTextColor(COLORS.primary);
+    doc.setTextColor(COLORS.brand);
     doc.text('TOTAL:', summaryX + 3, summaryY);
     doc.text(formatPrice(total), summaryX + summaryWidth - 3, summaryY, { align: 'right' });
 
@@ -2290,14 +2369,14 @@ const generateInvoicePDF = async (order) => {
         yPos = margin + 10;
       }
 
-      doc.setDrawColor(COLORS.primary);
+      doc.setDrawColor(COLORS.brand);
       doc.setLineWidth(0.3);
       doc.line(margin, yPos, pageWidth - margin, yPos);
       yPos += 5;
 
       doc.setFontSize(7);
       doc.setFont('helvetica', 'bold');
-      doc.setTextColor(COLORS.primary);
+      doc.setTextColor(COLORS.brand);
       doc.text('ORDER NOTES:', margin, yPos);
 
       doc.setFontSize(6);
@@ -2312,7 +2391,7 @@ const generateInvoicePDF = async (order) => {
     // ==================== FOOTER ====================
     const footerY = pageHeight - 8;
 
-    doc.setDrawColor(COLORS.primary);
+    doc.setDrawColor(COLORS.brand);
     doc.setLineWidth(0.3);
     doc.line(margin, footerY - 4, pageWidth - margin, footerY - 4);
 
@@ -2320,7 +2399,7 @@ const generateInvoicePDF = async (order) => {
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(COLORS.textMuted);
 
-    doc.text("Thank you for shopping with Nishita's Creation!", pageWidth / 2, footerY, { align: 'center' });
+    doc.text('Thank you for shopping with Anime Kido!', pageWidth / 2, footerY, { align: 'center' });
     doc.text(`For any queries, contact us at ${contactInfo.email}`, pageWidth / 2, footerY + 4, { align: 'center' });
 
     // ==================== RETURN BUFFER ====================
