@@ -410,6 +410,7 @@ const getReviews = async (req, res) => {
       isApproved,
       search,
       sort = '-createdAt',
+      withMedia = 'false',
       includeUserPending = 'false',
       reviewerType, // NEW
     } = req.query;
@@ -507,6 +508,17 @@ const getReviews = async (req, res) => {
           { email: searchRegex },
         ];
       }
+    }
+
+    if (withMedia === 'true') {
+      query.$and = [
+        {
+          $or: [
+            { images: { $exists: true, $ne: [] } },
+            { 'video.url': { $exists: true, $nin: ['', null] } },
+          ],
+        },
+      ];
     }
 
     // ---- Pagination ----
