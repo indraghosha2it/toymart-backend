@@ -105,7 +105,7 @@ const updateEmailSettings = async (req, res) => {
     settings.smtpPassword = smtpPassword; // ✅ Save the password
     settings.smtpSecure = smtpSecure !== undefined ? smtpSecure : false;
     settings.fromEmail = fromEmail;
-    settings.fromName = fromName || 'Toy Mart';
+    settings.fromName = fromName || 'Anime Kido';
     settings.ownerEmail = ownerEmail;
     settings.updatedBy = req.user.id;
     settings.isConfigured = false;
@@ -190,7 +190,7 @@ const testEmailSettings = async (req, res) => {
     const testResult = await transporter.sendMail({
       from: `"${settings.fromName}" <${settings.fromEmail}>`,
       to: settings.ownerEmail,
-      subject: `✅ ${type.charAt(0).toUpperCase() + type.slice(1)} Email Test - Toy Mart`,
+      subject: `✅ ${type.charAt(0).toUpperCase() + type.slice(1)} Email Test - Anime Kido`,
       html: `
         <!DOCTYPE html>
         <html>
@@ -229,7 +229,7 @@ const testEmailSettings = async (req, res) => {
               </div>
             </div>
             <div class="footer">
-              <p>This is an automated test email from Toy Mart.</p>
+              <p>This is an automated test email from Anime Kido.</p>
             </div>
           </div>
         </body>

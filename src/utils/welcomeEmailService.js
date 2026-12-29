@@ -1,4 +1,4 @@
-﻿// // utils/welcomeEmailService.js
+// // utils/welcomeEmailService.js
 // const { sendEmail, getFromAddress } = require('./emailService');
 
 // // Nishita's Creation Brand Colors - Red / Black / Cream
@@ -699,6 +699,7 @@
 
 // utils/welcomeEmailService.js
 const { sendEmail, getFromAddress } = require('./emailService');
+const { getFooterContact } = require('./footerContact');
 
 // ============================================================
 // TOYMART BRAND TOKENS  (mirrors components/contact/ContactClient.jsx)
@@ -739,6 +740,7 @@ const sendWelcomeEmail = async (email, name) => {
   try {
     // Get from address from database settings (system type)
     const from = await getFromAddress('system');
+    const footerContact = await getFooterContact();
 
     if (!from.email) {
       throw new Error('System email not configured. Please set up email settings in admin panel.');
@@ -753,7 +755,7 @@ const sendWelcomeEmail = async (email, name) => {
       <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Welcome to ToyMart, ${name}!</title>
+        <title>Welcome to Anime Kido, ${name}!</title>
         <style>
           @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
           body {
@@ -982,7 +984,7 @@ const sendWelcomeEmail = async (email, name) => {
               <span>★</span>
               <span>Welcome to the family!</span>
             </div>
-            <h1>Welcome to <span class="hl">ToyMart</span>,<br>${name.split(' ')[0] || name} 🧸</h1>
+            <h1>Welcome to <span class="hl">Anime Kido</span>,<br>${name.split(' ')[0] || name} 🧸</h1>
             <p>Where playtime meets imagination</p>
           </div>
 
@@ -990,7 +992,7 @@ const sendWelcomeEmail = async (email, name) => {
           <div class="content">
             <p class="greeting">Dear <strong>${name}</strong>,</p>
             <p class="lead">
-              <span class="highlight">Welcome to the ToyMart family!</span> We're delighted to have you with us.
+              <span class="highlight">Welcome to the Anime Kido family!</span> We're delighted to have you with us.
               Your account has been successfully created and verified. Get ready to explore our curated
               collection of toys, games, and playful essentials for your little ones.
             </p>
@@ -998,7 +1000,7 @@ const sendWelcomeEmail = async (email, name) => {
             <!-- BENEFITS -->
             <div class="section-title">
               <span class="dot"></span>
-              <span>What Awaits You at ToyMart</span>
+              <span>What Awaits You at Anime Kido</span>
             </div>
 
             <div class="benefits-box">
@@ -1024,7 +1026,7 @@ const sendWelcomeEmail = async (email, name) => {
               <p>Our friendly team is here for you.</p>
               <p style="margin: 10px 0 0 0;">
                 <a href="mailto:${from.email}">${from.email}</a><br>
-                01747-708644
+                ${footerContact.phone}
               </p>
             </div>
           </div>
@@ -1032,14 +1034,14 @@ const sendWelcomeEmail = async (email, name) => {
           <!-- FOOTER -->
           <div class="footer">
             <p>Warm regards,</p>
-            <p class="sign-name">The ToyMart Team</p>
+            <p class="sign-name">The Anime Kido Team</p>
             <p class="footer-small">
-              📍 Rayerbag, Kodomtoli, Jatrabari, Dhaka, Bangladesh<br>
-              📞 01747-708644 &nbsp;•&nbsp; ✉️ ${from.email}<br>
+              📍 ${footerContact.address}<br>
+              📞 ${footerContact.phone} &nbsp;•&nbsp; ✉️ ${from.email}<br>
               <a href="${frontendUrl}">${frontendUrl}</a>
             </p>
             <p class="footer-small" style="margin-top: 16px;">
-              &copy; ${currentYear} ToyMart. All rights reserved.
+              &copy; ${currentYear} Anime Kido. All rights reserved.
             </p>
             <div class="footer-links">
               <a href="${frontendUrl}/privacy">Privacy Policy</a> |
@@ -1055,7 +1057,7 @@ const sendWelcomeEmail = async (email, name) => {
     // Send email using system configuration
     const result = await sendEmail(
       email,
-      `🧸 Welcome to ToyMart, ${name}!`,
+      `🧸 Welcome to Anime Kido, ${name}!`,
       htmlContent,
       null,
       'system'
@@ -1085,6 +1087,7 @@ const sendGoogleWelcomeEmail = async (email, name, requiresProfileCompletion = t
   try {
     // Get from address from database settings (system type)
     const from = await getFromAddress('system');
+    const footerContact = await getFooterContact();
 
     if (!from.email) {
       throw new Error('System email not configured. Please set up email settings in admin panel.');
@@ -1111,7 +1114,7 @@ const sendGoogleWelcomeEmail = async (email, name, requiresProfileCompletion = t
       <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Welcome to ToyMart, ${name}!</title>
+        <title>Welcome to Anime Kido, ${name}!</title>
         <style>
           @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
           body {
@@ -1360,7 +1363,7 @@ const sendGoogleWelcomeEmail = async (email, name, requiresProfileCompletion = t
               <span>★</span>
               <span>Welcome to the family!</span>
             </div>
-            <h1>Welcome to <span class="hl">ToyMart</span>,<br>${name.split(' ')[0] || name} 🧸</h1>
+            <h1>Welcome to <span class="hl">Anime Kido</span>,<br>${name.split(' ')[0] || name} 🧸</h1>
             <p>Where playtime meets imagination</p>
           </div>
 
@@ -1372,7 +1375,7 @@ const sendGoogleWelcomeEmail = async (email, name, requiresProfileCompletion = t
               <span>You've signed up with <strong>Google</strong></span>
             </div>
             <p class="lead">
-              <span class="highlight">Welcome to the ToyMart family!</span> We're so glad you've joined us.
+              <span class="highlight">Welcome to the Anime Kido family!</span> We're so glad you've joined us.
               Your account has been successfully created with Google Sign-In. Get ready to explore our curated
               collection of toys, games, and playful essentials.
             </p>
@@ -1382,7 +1385,7 @@ const sendGoogleWelcomeEmail = async (email, name, requiresProfileCompletion = t
             <!-- BENEFITS -->
             <div class="section-title">
               <span class="dot"></span>
-              <span>Your ToyMart Benefits</span>
+              <span>Your Anime Kido Benefits</span>
             </div>
 
             <div class="benefits-box">
@@ -1408,7 +1411,7 @@ const sendGoogleWelcomeEmail = async (email, name, requiresProfileCompletion = t
               <p>Our friendly team is here for you.</p>
               <p style="margin: 10px 0 0 0;">
                 <a href="mailto:${from.email}">${from.email}</a><br>
-                01747-708644
+                ${footerContact.phone}
               </p>
             </div>
           </div>
@@ -1416,14 +1419,14 @@ const sendGoogleWelcomeEmail = async (email, name, requiresProfileCompletion = t
           <!-- FOOTER -->
           <div class="footer">
             <p>Warm regards,</p>
-            <p class="sign-name">The ToyMart Team</p>
+            <p class="sign-name">The Anime Kido Team</p>
             <p class="footer-small">
-              📍 Rayerbag, Kodomtoli, Jatrabari, Dhaka, Bangladesh<br>
-              📞 01747-708644 &nbsp;•&nbsp; ✉️ ${from.email}<br>
+              📍 ${footerContact.address}<br>
+              📞 ${footerContact.phone} &nbsp;•&nbsp; ✉️ ${from.email}<br>
               <a href="${frontendUrl}">${frontendUrl}</a>
             </p>
             <p class="footer-small" style="margin-top: 16px;">
-              &copy; ${currentYear} ToyMart. All rights reserved.
+              &copy; ${currentYear} Anime Kido. All rights reserved.
             </p>
             <div class="footer-links">
               <a href="${frontendUrl}/privacy">Privacy Policy</a> |
@@ -1439,7 +1442,7 @@ const sendGoogleWelcomeEmail = async (email, name, requiresProfileCompletion = t
     // Send email using system configuration
     const result = await sendEmail(
       email,
-      `🧸 Welcome to ToyMart, ${name}!`,
+      `🧸 Welcome to Anime Kido, ${name}!`,
       htmlContent,
       null,
       'system'

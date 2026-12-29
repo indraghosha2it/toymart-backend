@@ -1,4 +1,4 @@
-﻿
+
 // // utils/forgetPasswordOtpService.js
 // const { sendEmail, getFromAddress } = require('./emailService');
 
@@ -169,6 +169,7 @@
 
 // utils/forgetPasswordOtpService.js
 const { sendEmail, getFromAddress } = require('./emailService');
+const { getFooterContact } = require('./footerContact');
 
 // Generate 6-digit OTP
 const generateOTP = () => {
@@ -213,6 +214,7 @@ const sendPasswordResetOTP = async (email, otp, userName) => {
   try {
     // Get from address from database settings (system type)
     const from = await getFromAddress('system');
+    const footerContact = await getFooterContact();
 
     if (!from.email) {
       throw new Error('System email not configured. Please set up email settings in admin panel.');
@@ -233,7 +235,7 @@ const sendPasswordResetOTP = async (email, otp, userName) => {
       <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>ToyMart — Password Reset Code</title>
+        <title>Anime Kido — Password Reset Code</title>
         <style>
           @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
         </style>
@@ -252,7 +254,7 @@ const sendPasswordResetOTP = async (email, otp, userName) => {
 
             <h1 style="color: ${TOYMART_COLORS.textPrimary}; margin: 0; font-size: 26px; font-weight: 800; font-family: ${FONT_HEADING}; line-height: 1.25;">
               Let&apos;s get you back to<br>
-              <span style="display: inline-block; background: ${TOYMART_COLORS.sunnyGlow}; color: #5B4E00; padding: 2px 10px; border-radius: 8px;">ToyMart</span> 🧸
+              <span style="display: inline-block; background: ${TOYMART_COLORS.sunnyGlow}; color: #5B4E00; padding: 2px 10px; border-radius: 8px;">Anime Kido</span> 🧸
             </h1>
 
             <p style="color: ${TOYMART_COLORS.textMuted}; margin: 12px 0 0 0; font-size: 13px; font-family: ${FONT_BODY};">
@@ -268,7 +270,7 @@ const sendPasswordResetOTP = async (email, otp, userName) => {
             </p>
 
             <p style="font-size: 15px; margin: 0 0 22px 0; color: ${TOYMART_COLORS.textMuted}; font-family: ${FONT_BODY};">
-              No worries — we&apos;ve got you covered. Use the code below to reset your ToyMart account password.
+              No worries — we&apos;ve got you covered. Use the code below to reset your Anime Kido account password.
             </p>
 
             <!-- OTP BOX -->
@@ -321,15 +323,15 @@ const sendPasswordResetOTP = async (email, otp, userName) => {
               Warm regards,
             </p>
             <p style="margin: 2px 0 0 0; font-size: 17px; font-weight: 800; color: ${TOYMART_COLORS.brand}; font-family: ${FONT_HEADING};">
-              The ToyMart Team
+              The Anime Kido Team
             </p>
             <p style="font-size: 12px; color: ${TOYMART_COLORS.textSoft}; margin-top: 14px; line-height: 1.7; font-family: ${FONT_BODY};">
-              📍 Rayerbag, Kodomtoli, Jatrabari, Dhaka, Bangladesh<br>
-              📞 01747-708644 &nbsp;•&nbsp; ✉️ ${from.email}<br>
+              📍 ${footerContact.address}<br>
+              📞 ${footerContact.phone} &nbsp;•&nbsp; ✉️ ${from.email}<br>
               <a href="${frontendUrl}" style="color: ${TOYMART_COLORS.brand}; text-decoration: none;">${frontendUrl}</a>
             </p>
             <p style="font-size: 11px; color: ${TOYMART_COLORS.textSoft}; margin-top: 16px; font-family: ${FONT_BODY};">
-              &copy; ${currentYear} ToyMart. All rights reserved.
+              &copy; ${currentYear} Anime Kido. All rights reserved.
             </p>
           </div>
 
@@ -344,7 +346,7 @@ const sendPasswordResetOTP = async (email, otp, userName) => {
     const text = `
 Hello ${userName},
 
-We received a request to reset your password for your ToyMart account.
+We received a request to reset your password for your Anime Kido account.
 
 Your password reset OTP is: ${otp}
 
@@ -355,10 +357,10 @@ If you didn't request this password reset, please ignore this email. Your accoun
 Need help? Contact our support team at: ${from.email}
 
 Warm regards,
-The ToyMart Team
+The Anime Kido Team
 
-Rayerbag, Kodomtoli, Jatrabari, Dhaka, Bangladesh
-Phone: 01747-708644
+${footerContact.address}
+Phone: ${footerContact.phone}
 Email: ${from.email}
 Visit us at: ${frontendUrl}
     `;
@@ -366,7 +368,7 @@ Visit us at: ${frontendUrl}
     // Send email using the system email configuration
     const result = await sendEmail(
       email,
-      '🧸 ToyMart — Your Password Reset Code',
+      '🧸 Anime Kido — Your Password Reset Code',
       html,
       text,
       'system'

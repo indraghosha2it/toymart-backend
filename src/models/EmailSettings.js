@@ -38,7 +38,7 @@ const emailSettingsSchema = new mongoose.Schema({
   },
   fromName: {
     type: String,
-    default: 'HyperVolt',
+    default: 'Anime Kido',
     trim: true
   },
   ownerEmail: {
@@ -91,7 +91,7 @@ emailSettingsSchema.statics.getSettings = async function(type) {
       smtpPassword: '',
       smtpSecure: false,
       fromEmail: '',
-      fromName: 'HyperVolt',
+      fromName: 'Anime Kido',
       ownerEmail: '',
       isConfigured: false
     });

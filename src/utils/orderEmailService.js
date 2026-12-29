@@ -1,4 +1,4 @@
-﻿
+
 // // utils/orderEmailService.js
 // const fs = require('fs');
 // const path = require('path');
@@ -1551,6 +1551,7 @@ const fs = require('fs');
 const path = require('path');
 const { generateInvoicePDF } = require('./pdfGenerator');
 const { sendEmail, sendEmailWithAttachment, getFromAddress, getOwnerEmail } = require('./emailService');
+const { getFooterContact } = require('./footerContact');
 
 // ============================================================
 // ANIME KIDO BRAND TOKENS  (mirrors components/contact/ContactClient.jsx)
@@ -2462,6 +2463,7 @@ const sendOrderPlacedEmail = async (order, customerEmail) => {
     const deliveryInfoHTML = generateDeliveryInfoHTML(order);
 
     const from = await getFromAddress('order');
+    const footerContact = await getFooterContact();
 
     let pdfBuffer = null;
     try {
@@ -2578,8 +2580,8 @@ const sendOrderPlacedEmail = async (order, customerEmail) => {
             <p>Warm regards,</p>
             <p class="sign-name">The Anime Kido Team</p>
             <p class="footer-small">
-              📍 Rayerbag, Kodomtoli, Jatrabari, Dhaka, Bangladesh<br>
-              📞 01747-708644 &nbsp;•&nbsp; ✉️ ${from.email}<br>
+              📍 ${footerContact.address}<br>
+              📞 ${footerContact.phone} &nbsp;•&nbsp; ✉️ ${from.email}<br>
               <a href="${frontendUrl}" style="color: ${BRAND_COLORS.brand}; text-decoration: none;">${frontendUrl}</a>
             </p>
             <p style="font-size: 11px; color: ${BRAND_COLORS.textSoft}; margin-top: 14px; font-family: ${FONT_BODY};">
@@ -2637,6 +2639,7 @@ const sendOrderNotificationToAdmin = async (order, eventType = 'new') => {
     }
 
     const from = await getFromAddress('order');
+    const footerContact = await getFooterContact();
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
     const itemsHTML = generateOrderItemsHTML(order.items);
     const summaryHTML = generateOrderSummaryHTML(order);
@@ -2725,6 +2728,10 @@ const sendOrderNotificationToAdmin = async (order, eventType = 'new') => {
             <div style="background: ${BRAND_COLORS.mintGlow}; padding: 15px 18px; border-radius: 14px; margin-top: 20px; border: 1px solid ${BRAND_COLORS.success}33;">
               <p style="margin: 0; font-size: 14px; color: ${BRAND_COLORS.success}; font-weight: 600; font-family: ${FONT_BODY};">Please review and take necessary action.</p>
             </div>
+            <p style="font-size: 12px; color: ${BRAND_COLORS.textSoft}; margin-top: 16px; line-height: 1.7; font-family: ${FONT_BODY};">
+              📍 ${footerContact.address}<br>
+              📞 ${footerContact.phone} &nbsp;•&nbsp; ✉️ ${from.email}
+            </p>
           </div>
         </div>
       </body>
@@ -2772,6 +2779,7 @@ const sendOrderStatusUpdateEmail = async (order, customerEmail, oldStatus, newSt
     const deliveryInfoHTML = generateDeliveryInfoHTML(order);
 
     const from = await getFromAddress('order');
+    const footerContact = await getFooterContact();
 
     let pdfBuffer = null;
     try {
@@ -2927,8 +2935,8 @@ const sendOrderStatusUpdateEmail = async (order, customerEmail, oldStatus, newSt
             <p>Warm regards,</p>
             <p class="sign-name">The Anime Kido Team</p>
             <p class="footer-small">
-              📍 Rayerbag, Kodomtoli, Jatrabari, Dhaka, Bangladesh<br>
-              📞 01747-708644 &nbsp;•&nbsp; ✉️ ${from.email}<br>
+              📍 ${footerContact.address}<br>
+              📞 ${footerContact.phone} &nbsp;•&nbsp; ✉️ ${from.email}<br>
               <a href="${frontendUrl}" style="color: ${BRAND_COLORS.brand}; text-decoration: none;">${frontendUrl}</a>
             </p>
             <p style="font-size: 11px; color: ${BRAND_COLORS.textSoft}; margin-top: 14px; font-family: ${FONT_BODY};">
@@ -2989,6 +2997,7 @@ const sendPaymentStatusUpdateEmail = async (order, customerEmail, oldStatus, new
     const customerInfoHTML = generateCustomerInfoHTML(order);
 
     const from = await getFromAddress('order');
+    const footerContact = await getFooterContact();
 
     let pdfBuffer = null;
     try {
@@ -3112,8 +3121,8 @@ const sendPaymentStatusUpdateEmail = async (order, customerEmail, oldStatus, new
             <p>Warm regards,</p>
             <p class="sign-name">The Anime Kido Team</p>
             <p class="footer-small">
-              📍 Rayerbag, Kodomtoli, Jatrabari, Dhaka, Bangladesh<br>
-              📞 01747-708644 &nbsp;•&nbsp; ✉️ ${from.email}<br>
+              📍 ${footerContact.address}<br>
+              📞 ${footerContact.phone} &nbsp;•&nbsp; ✉️ ${from.email}<br>
               <a href="${frontendUrl}" style="color: ${BRAND_COLORS.brand}; text-decoration: none;">${frontendUrl}</a>
             </p>
             <p style="font-size: 11px; color: ${BRAND_COLORS.textSoft}; margin-top: 14px; font-family: ${FONT_BODY};">

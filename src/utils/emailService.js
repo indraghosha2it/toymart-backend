@@ -130,6 +130,11 @@ const createTransporter = async (type = 'order') => {
  * @param {string} type - 'order' or 'system'
  */
 const getFromAddress = async (type = 'general') => {
+  const normalizeFromName = (name) => {
+    const value = String(name || '').trim();
+    return !value || /^(toymart|toy mart|hypervolt)$/i.test(value) ? 'Anime Kido' : value;
+  };
+
   try {
     // Map 'general' to 'system'
     const emailType = type === 'general' ? 'system' : type;
@@ -139,20 +144,20 @@ const getFromAddress = async (type = 'general') => {
     if (settings && settings.fromEmail) {
       return {
         email: settings.fromEmail,
-        name: settings.fromName || 'HyperVolt'
+        name: normalizeFromName(settings.fromName)
       };
     }
     
     // Fallback to environment variables
     return {
       email: process.env.SMTP_USER || 'noreply@hypervolt.com',
-      name: process.env.FROM_NAME || 'HyperVolt'
+      name: normalizeFromName(process.env.FROM_NAME)
     };
   } catch (error) {
     console.error('Error getting from address:', error);
     return {
       email: process.env.SMTP_USER || 'noreply@hypervolt.com',
-      name: process.env.FROM_NAME || 'HyperVolt'
+      name: normalizeFromName(process.env.FROM_NAME)
     };
   }
 };

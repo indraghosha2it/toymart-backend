@@ -1,4 +1,4 @@
-﻿
+
 // // utils/emailOtpService.js
 // const { sendEmail, getFromAddress } = require('./emailService');
 
@@ -231,6 +231,7 @@
 
 // utils/emailOtpService.js
 const { sendEmail, getFromAddress } = require('./emailService');
+const { getFooterContact } = require('./footerContact');
 
 // ============================================================
 // TOYMART BRAND TOKENS  (mirrors components/contact/ContactClient.jsx)
@@ -269,7 +270,7 @@ const generateOTP = () => {
 };
 
 /**
- * Send OTP email with ToyMart branding using database-stored system email settings
+ * Send OTP email with Anime Kido branding using database-stored system email settings
  * @param {string} email - Recipient email address
  * @param {string} otp - 6-digit OTP code
  * @param {string} contactPerson - User's name
@@ -279,6 +280,7 @@ const sendOTPEmail = async (email, otp, contactPerson) => {
   try {
     // Get from address from database settings (system type)
     const from = await getFromAddress('system');
+    const footerContact = await getFooterContact();
 
     if (!from.email) {
       throw new Error('System email not configured. Please set up email settings in admin panel.');
@@ -299,7 +301,7 @@ const sendOTPEmail = async (email, otp, contactPerson) => {
       <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Verify Your Email — ToyMart</title>
+        <title>Verify Your Email — Anime Kido</title>
         <style>
           @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
         </style>
@@ -317,7 +319,7 @@ const sendOTPEmail = async (email, otp, contactPerson) => {
             </div>
 
             <h1 style="color: ${TOYMART_COLORS.textPrimary}; margin: 0; font-size: 26px; font-weight: 800; font-family: ${FONT_HEADING}; line-height: 1.25;">
-              Welcome to <span style="display: inline-block; background: ${TOYMART_COLORS.sunnyGlow}; color: #5B4E00; padding: 2px 10px; border-radius: 8px;">ToyMart</span>,<br>
+              Welcome to <span style="display: inline-block; background: ${TOYMART_COLORS.sunnyGlow}; color: #5B4E00; padding: 2px 10px; border-radius: 8px;">Anime Kido</span>,<br>
               ${contactPerson.split(' ')[0] || contactPerson} 🧸
             </h1>
 
@@ -334,7 +336,7 @@ const sendOTPEmail = async (email, otp, contactPerson) => {
             </p>
 
             <p style="font-size: 15px; margin: 0 0 20px 0; color: ${TOYMART_COLORS.textMuted}; font-family: ${FONT_BODY};">
-              Thank you for joining <strong style="color: ${TOYMART_COLORS.textPrimary};">ToyMart</strong> — a playful world of safe, fun, and age-appropriate toys for every child.
+              Thank you for joining <strong style="color: ${TOYMART_COLORS.textPrimary};">Anime Kido</strong> — a playful world of safe, fun, and age-appropriate toys for every child.
               To complete your registration and unlock access to our collection, please verify your email address using the OTP below:
             </p>
 
@@ -365,7 +367,7 @@ const sendOTPEmail = async (email, otp, contactPerson) => {
             <!-- BENEFITS SECTION -->
             <div style="background: ${TOYMART_COLORS.skyForm}; border-radius: 14px; padding: 20px 22px; margin: 18px 0; border: 1px solid ${TOYMART_COLORS.brand}1A;">
               <p style="color: ${TOYMART_COLORS.textPrimary}; font-weight: 800; margin: 0 0 14px 0; text-align: center; font-size: 13px; font-family: ${FONT_HEADING}; letter-spacing: 0.08em; text-transform: uppercase;">
-                What Awaits You at ToyMart
+                What Awaits You at Anime Kido
               </p>
               <table style="width: 100%; font-size: 13px; font-family: ${FONT_BODY};">
                 <tr>
@@ -434,15 +436,15 @@ const sendOTPEmail = async (email, otp, contactPerson) => {
               Warm regards,
             </p>
             <p style="margin: 2px 0 0 0; font-size: 17px; font-weight: 800; color: ${TOYMART_COLORS.brand}; font-family: ${FONT_HEADING};">
-              The ToyMart Team
+              The Anime Kido Team
             </p>
             <p style="font-size: 12px; color: ${TOYMART_COLORS.textSoft}; margin-top: 14px; line-height: 1.7; font-family: ${FONT_BODY};">
-              📍 Rayerbag, Kodomtoli, Jatrabari, Dhaka, Bangladesh<br>
-              📞 01747-708644 &nbsp;•&nbsp; ✉️ ${from.email}<br>
+              📍 ${footerContact.address}<br>
+              📞 ${footerContact.phone} &nbsp;•&nbsp; ✉️ ${from.email}<br>
               <a href="${frontendUrl}" style="color: ${TOYMART_COLORS.brand}; text-decoration: none;">${frontendUrl}</a>
             </p>
             <p style="font-size: 11px; color: ${TOYMART_COLORS.textSoft}; margin-top: 16px; font-family: ${FONT_BODY};">
-              &copy; ${currentYear} ToyMart. All rights reserved.
+              &copy; ${currentYear} Anime Kido. All rights reserved.
             </p>
           </div>
 
@@ -455,9 +457,9 @@ const sendOTPEmail = async (email, otp, contactPerson) => {
     // PLAIN TEXT VERSION
     // ============================================================
     const text = `
-Welcome to ToyMart, ${contactPerson}!
+Welcome to Anime Kido, ${contactPerson}!
 
-Thank you for joining ToyMart — a playful world of safe, fun, and age-appropriate toys for every child.
+Thank you for joining Anime Kido — a playful world of safe, fun, and age-appropriate toys for every child.
 
 ${TAGLINE_EN}
 
@@ -465,7 +467,7 @@ Your OTP verification code is: ${otp}
 
 This code is valid for 10 minutes.
 
-What Awaits You at ToyMart:
+What Awaits You at Anime Kido:
 ✦ Curated toys — safe, fun, and age-appropriate picks for every child
 ✦ Genuine quality — 100% authentic products, sourced with care
 ✦ Fast delivery — quick, reliable shipping across Bangladesh
@@ -477,10 +479,10 @@ Important: If you didn't request this registration, please ignore this email.
 Need help? Contact our support team at: ${from.email}
 
 Warm regards,
-The ToyMart Team
+The Anime Kido Team
 
-Rayerbag, Kodomtoli, Jatrabari, Dhaka, Bangladesh
-Phone: 01747-708644
+${footerContact.address}
+Phone: ${footerContact.phone}
 Email: ${from.email}
 Visit us at: ${frontendUrl}
 Support: ${frontendUrl}/contact
@@ -489,7 +491,7 @@ Support: ${frontendUrl}/contact
     // Send email using the system email configuration
     const result = await sendEmail(
       email,
-      '🧸 ToyMart — Verify Your Email Address',
+      '🧸 Anime Kido — Verify Your Email Address',
       html,
       text,
       'system'  // Use 'system' email type for OTP emails

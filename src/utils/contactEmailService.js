@@ -1,5 +1,6 @@
-﻿// utils/contactEmailService.js
+// utils/contactEmailService.js
 const { sendEmail, getFromAddress, getOwnerEmail } = require('./emailService');
+const { getFooterContact } = require('./footerContact');
 
 // ============================================================
 // TOYMART BRAND TOKENS  (mirrors components/contact/ContactClient.jsx)
@@ -62,6 +63,7 @@ const sendContactFormEmails = async (formData) => {
 
     // Get from address and owner email from database
     const from = await getFromAddress('system');
+    const footerContact = await getFooterContact();
     const ownerEmail = await getOwnerEmail('system');
 
     if (!from.email) {
@@ -77,7 +79,7 @@ const sendContactFormEmails = async (formData) => {
     // ============================================================
     // 1. CUSTOMER CONFIRMATION EMAIL
     // ============================================================
-    const customerSubject = `🧸 ToyMart — We got your message (${productInterest})`;
+    const customerSubject = `🧸 Anime Kido — We got your message (${productInterest})`;
 
     const customerHTML = `
       <!DOCTYPE html>
@@ -85,7 +87,7 @@ const sendContactFormEmails = async (formData) => {
       <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>ToyMart — We got your message</title>
+        <title>Anime Kido — We got your message</title>
         <style>
           body {
             font-family: ${FONT_BODY};
@@ -320,7 +322,7 @@ const sendContactFormEmails = async (formData) => {
               <span>We're here to help!</span>
             </div>
             <h1>Message received,<br><span class="hl">${name.split(' ')[0] || name}</span> 🧸</h1>
-            <p>Thank you for reaching out to ToyMart</p>
+            <p>Thank you for reaching out to Anime Kido</p>
           </div>
 
           <!-- CONTENT -->
@@ -390,10 +392,10 @@ const sendContactFormEmails = async (formData) => {
           <!-- FOOTER -->
           <div class="footer">
             <p>Warm regards,</p>
-            <p class="sign-name">The ToyMart Team</p>
+            <p class="sign-name">The Anime Kido Team</p>
             <p class="footer-small">
-              📍 Rayerbag, Kodomtoli, Jatrabari, Dhaka, Bangladesh<br>
-              📞 01747-708644 &nbsp;•&nbsp; ✉️ ${from.email}<br>
+              📍 ${footerContact.address}<br>
+              📞 ${footerContact.phone} &nbsp;•&nbsp; ✉️ ${from.email}<br>
               <a href="${frontendUrl}">${frontendUrl}</a>
             </p>
           </div>
@@ -406,7 +408,7 @@ const sendContactFormEmails = async (formData) => {
     const customerText = `
 Dear ${name},
 
-Thank you for reaching out to ToyMart! We've received your inquiry and our team
+Thank you for reaching out to Anime Kido! We've received your inquiry and our team
 will get back to you within 24 hours.
 
 Contact Summary:
@@ -425,10 +427,10 @@ What happens next?
 3. We help you find the perfect toy for your little one
 
 Warm regards,
-The ToyMart Team
+The Anime Kido Team
 
-Rayerbag, Kodomtoli, Jatrabari, Dhaka, Bangladesh
-Phone: 01747-708644
+${footerContact.address}
+Phone: ${footerContact.phone}
 Email: ${from.email}
 Visit us at: ${frontendUrl}/products
     `;
@@ -464,7 +466,7 @@ Visit us at: ${frontendUrl}/products
       <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>New Contact Form Submission — ToyMart</title>
+        <title>New Contact Form Submission — Anime Kido</title>
         <style>
           body {
             font-family: ${FONT_BODY};
@@ -672,7 +674,7 @@ Visit us at: ${frontendUrl}/products
           <!-- CONTENT -->
           <div class="content">
             <p class="lead">
-              A new inquiry has been submitted on the <strong>ToyMart</strong> website.
+              A new inquiry has been submitted on the <strong>Anime Kido</strong> website.
             </p>
 
             <!-- CUSTOMER INFO -->
@@ -724,11 +726,15 @@ Visit us at: ${frontendUrl}/products
           <!-- FOOTER -->
           <div class="footer">
             <p style="margin: 0;">
-              This is an automated notification from the ToyMart contact form.
+              This is an automated notification from the Anime Kido contact form.
               <span class="urgent">Please respond within 24 hours.</span>
             </p>
             <p class="footer-small">
-              Thank you for being part of the ToyMart family. 🧸
+              📍 ${footerContact.address}<br>
+              📞 ${footerContact.phone} &nbsp;•&nbsp; ✉️ ${from.email}
+            </p>
+            <p class="footer-small">
+              Thank you for being part of the Anime Kido family. 🧸
             </p>
           </div>
 
@@ -738,9 +744,9 @@ Visit us at: ${frontendUrl}/products
     `;
 
     const adminText = `
-New Contact Form Submission — ToyMart
+New Contact Form Submission — Anime Kido
 
-A new inquiry has been submitted on the ToyMart website.
+A new inquiry has been submitted on the Anime Kido website.
 
 Customer Information:
 - Name: ${name}
@@ -756,8 +762,12 @@ Actions:
 - Reply to customer: mailto:${email}
 - Call customer: tel:${phone}
 
-This is an automated notification from the ToyMart contact form.
+This is an automated notification from the Anime Kido contact form.
 Please respond within 24 hours.
+
+${footerContact.address}
+Phone: ${footerContact.phone}
+Email: ${from.email}
     `;
 
     // Send admin notification email using system email settings

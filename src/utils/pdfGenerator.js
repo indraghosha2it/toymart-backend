@@ -1195,6 +1195,7 @@ const { jsPDF } = require('jspdf');
 require('jspdf-autotable');
 const fs = require('fs');
 const path = require('path');
+const { getFooterContact } = require('./footerContact');
 
 // Helper function to format currency (BDT)
 const formatPrice = (price) => {
@@ -1386,27 +1387,9 @@ const loadLogoBase64 = async () => {
 // ========== FETCH CONTACT INFO (phone, email, address) ==========
 const fetchContactInfo = async () => {
   try {
-    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-    const response = await fetch(`${API_URL}/api/contact`, { cache: 'no-store' });
-    const data = await response.json();
-
-    if (data.success && data.data && Array.isArray(data.data.quickContacts)) {
-      const findContact = (iconName) =>
-        data.data.quickContacts.find((c) => c.icon === iconName);
-
-      const phoneCard = findContact('FaPhone');
-      const emailCard = findContact('FaEnvelope');
-      const addressCard = findContact('FaMapMarkerAlt');
-
-      return {
-        phone: phoneCard?.value || '01747-708644',
-        email: emailCard?.value || 'support@animekido.com',
-        address: addressCard?.value || 'Rayerbag, Kodomtoli, Jatrabari, Dhaka, Bangladesh',
-      };
-    }
-    return null;
+    return await getFooterContact();
   } catch (error) {
-    console.error('Error fetching contact info:', error);
+    console.error('Error loading footer contact info:', error);
     return null;
   }
 };
@@ -1894,21 +1877,11 @@ const generateInvoicePDF = async (order) => {
     }
 
     // ========== FETCH CONTACT INFO ==========
-    let contactInfo = {
-      phone: '01747-708644',
-      email: 'support@animekido.com',
-      address: 'Rayerbag, Kodomtoli, Jatrabari, Dhaka, Bangladesh'
+    const contactInfo = (await fetchContactInfo()) || {
+      phone: '',
+      email: '',
+      address: 'Dhaka, Bangladesh'
     };
-
-    try {
-      const fetched = await fetchContactInfo();
-      if (fetched) {
-        contactInfo = fetched;
-        console.log('✅ Contact info loaded:', contactInfo);
-      }
-    } catch (error) {
-      console.warn('Failed to load contact info, using defaults:', error);
-    }
 
     // ==================== HEADER ====================
     // Solid teal top section (#2E696E)
