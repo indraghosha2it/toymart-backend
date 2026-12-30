@@ -95,6 +95,7 @@ router.put('/update/:userId', protect, authorize('super_admin'), async (req, res
   'all_orders', 'incomplete_orders', 'order_restrictions', 'courier_settings', 'courier_score', 'create_order',
   // Products
   'all_products', 'create_products', 'product_cost', 'create_category', 'manage_brands', 'manage_tags',
+  'manage_anime_categories',
   // ⭐ NEW — Barcodes
   'all_barcodes', 'barcode_scanner',
   // Website Layout
@@ -114,7 +115,7 @@ router.put('/update/:userId', protect, authorize('super_admin'), async (req, res
   'inventory',
   'returned_items', 'stock_alert', 'restock', 'duplicate_customer', 'platform_sales', 'showroom_pos',
   // Settings
-  'delivery_settings', 'media_library', 'email_settings', 'settings'
+  'delivery_settings', 'floating_contact_settings', 'media_library', 'email_settings', 'settings'
 ];
       // Remove any invalid keys
       const validAccess = dashboardAccess
@@ -251,7 +252,8 @@ router.get('/dashboard-access', protect, async (req, res) => {
   'create_users', 'manage_users', 'manage_customers', 'role_management',
   'inventory',                                            // ⭐ NEW
   'returned_items', 'stock_alert', 'restock', 'duplicate_customer', 'platform_sales', 'showroom_pos',  // ⭐ NEW
-  'delivery_settings', 'media_library', 'email_settings', 'settings'
+  'delivery_settings', 'floating_contact_settings', 'media_library', 'email_settings', 'settings',
+  'manage_anime_categories'
 ];
 
     if (user.role === 'super_admin') {
@@ -322,6 +324,7 @@ router.get('/dashboard-access', protect, async (req, res) => {
   moderator: [
     'dashboard',
     'all_products', 'create_products', 'product_cost', 'create_category', 'manage_brands', 'manage_tags',
+    'manage_anime_categories',
     'all_barcodes',                                        // ⭐ NEW
     'manage_navbar', 'create_banner', 'manage_banner', 'manage_homepage', 'manage_footer',
     'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management', 'all_blogs',  // ⭐ NEW

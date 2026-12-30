@@ -71,6 +71,7 @@ const videoReviewRoutes = require('./src/routes/videoReviewRoutes');
 const adminRewardRoutes = require('./src/routes/adminRewardRoutes');
 const userRewardRoutes = require('./src/routes/userRewardRoutes');
 const actionFigureHomepageRoutes = require('./src/routes/actionFigureHomepageRoutes');
+const floatingContactRoutes = require('./src/routes/floatingContactRoutes');
 
 
 
@@ -290,6 +291,7 @@ app.use('/api/barcodes', barcodeRoutes);
 app.use('/api/sale-banners', saleBannerRoutes);
 
 app.use('/api/video-reviews', videoReviewRoutes);
+app.use('/api/floating-contact', floatingContactRoutes);
 
 // Footer Routes
 // app.use('/api/footer', footerRoutes);

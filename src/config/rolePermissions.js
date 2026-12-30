@@ -129,7 +129,8 @@ const rolePermissions = {
       'inventory',
       'returned_items', 'stock_alert', 'restock', 'duplicate_customer', 'platform_sales', 'showroom_pos',
       // Settings
-      'delivery_settings', 'media_library', 'email_settings', 'settings'
+      'delivery_settings', 'floating_contact_settings', 'media_library', 'email_settings', 'settings',
+      'manage_anime_categories'
     ]
   },
 
@@ -145,6 +146,7 @@ const rolePermissions = {
       'dashboard', 'profit_margin',
       'all_orders', 'incomplete_orders', 'order_restrictions', 'courier_settings', 'courier_score', 'create_order',
       'all_products', 'create_products', 'product_cost', 'create_category', 'manage_brands', 'manage_tags',
+      'manage_anime_categories',
       // ⭐ Barcodes
       'all_barcodes', 'barcode_scanner',
       'manage_navbar', 'create_banner', 'manage_banner', 'manage_homepage', 'manage_footer', 'manage_why_choose_us',
@@ -181,7 +183,7 @@ const rolePermissions = {
       'deal_management', 'trust_results_management', 'sale_banner_management', 'review_management', 'all_blogs',
       'pixel_settings', 'custom_code',
       'manage_reviews', 'manage_review_video',
-      'media_library', 'settings'
+      'media_library', 'settings', 'manage_anime_categories'
     ]
   },
 
