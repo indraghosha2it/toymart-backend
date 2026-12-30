@@ -356,7 +356,7 @@
 //   }
 
 //   const groupedItems = groupItemsForEmail(items);
-//   const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+//   const frontendUrl = process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app';
 
 //   let html = `
 //     <table style="width: 100%; border-collapse: collapse; margin-top: 15px; font-family: 'Raleway', 'Segoe UI', Arial, sans-serif;">
@@ -897,7 +897,7 @@
 //       throw new Error('Customer email is missing');
 //     }
 
-//     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+//     const frontendUrl = process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app';
 //     const itemsHTML = generateOrderItemsHTML(order.items);
 //     const summaryHTML = generateOrderSummaryHTML(order);
 //     const pricingHTML = generatePricingHTML(order);
@@ -1061,7 +1061,7 @@
 //     }
 
 //     const from = await getFromAddress('order');
-//     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+//     const frontendUrl = process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app';
 //     const itemsHTML = generateOrderItemsHTML(order.items);
 //     const summaryHTML = generateOrderSummaryHTML(order);
 //     const pricingHTML = generatePricingHTML(order);
@@ -1181,7 +1181,7 @@
 //       throw new Error('Customer email is missing');
 //     }
 
-//     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+//     const frontendUrl = process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app';
 //     const newStatusColor = getStatusColor(newStatus);
 //     const newStatusLabel = getStatusLabel(newStatus);
 //     const itemsHTML = generateOrderItemsHTML(order.items);
@@ -1382,7 +1382,7 @@
 //       throw new Error('Customer email is missing');
 //     }
 
-//     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+//     const frontendUrl = process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app';
 //     const itemsHTML = generateOrderItemsHTML(order.items);
 //     const summaryHTML = generateOrderSummaryHTML(order);
 //     const pricingHTML = generatePricingHTML(order);
@@ -1914,7 +1914,7 @@ const generateOrderItemsHTML = (items) => {
   }
 
   const groupedItems = groupItemsForEmail(items);
-  const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+  const frontendUrl = process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app';
 
   let html = `
     <table style="width: 100%; border-collapse: collapse; margin-top: 15px; font-family: ${FONT_BODY};">
@@ -2455,7 +2455,7 @@ const sendOrderPlacedEmail = async (order, customerEmail) => {
       throw new Error('Customer email is missing');
     }
 
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    const frontendUrl = process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app';
     const itemsHTML = generateOrderItemsHTML(order.items);
     const summaryHTML = generateOrderSummaryHTML(order);
     const pricingHTML = generatePricingHTML(order);
@@ -2640,7 +2640,7 @@ const sendOrderNotificationToAdmin = async (order, eventType = 'new') => {
 
     const from = await getFromAddress('order');
     const footerContact = await getFooterContact();
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    const frontendUrl = process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app';
     const itemsHTML = generateOrderItemsHTML(order.items);
     const summaryHTML = generateOrderSummaryHTML(order);
     const pricingHTML = generatePricingHTML(order);
@@ -2769,7 +2769,7 @@ const sendOrderStatusUpdateEmail = async (order, customerEmail, oldStatus, newSt
       throw new Error('Customer email is missing');
     }
 
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    const frontendUrl = process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app';
     const newStatusColor = getStatusColor(newStatus);
     const newStatusLabel = getStatusLabel(newStatus);
     const itemsHTML = generateOrderItemsHTML(order.items);
@@ -2990,7 +2990,7 @@ const sendPaymentStatusUpdateEmail = async (order, customerEmail, oldStatus, new
       throw new Error('Customer email is missing');
     }
 
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    const frontendUrl = process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app';
     const itemsHTML = generateOrderItemsHTML(order.items);
     const summaryHTML = generateOrderSummaryHTML(order);
     const pricingHTML = generatePricingHTML(order);

@@ -112,8 +112,8 @@
 //               <span style="font-size: 11px; color: ${NISHITAS_COLORS.primary};">Handcrafted clothing from Jessore â€” made with care, worn with pride.</span>
 //             </p>
 //             <p style="color: ${NISHITAS_COLORS.textLight}; font-size: 11px; margin-top: 10px; font-family: 'Raleway', 'Inter', sans-serif;">
-//               <a href="${process.env.FRONTEND_URL || 'http://localhost:3000'}" style="color: ${NISHITAS_COLORS.primary}; text-decoration: none; font-weight: 600;">Visit Our Store</a> | 
-//               <a href="${process.env.FRONTEND_URL || 'http://localhost:3000'}/support" style="color: ${NISHITAS_COLORS.primary}; text-decoration: none; font-weight: 600;">Support Center</a>
+//               <a href="${process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app'}" style="color: ${NISHITAS_COLORS.primary}; text-decoration: none; font-weight: 600;">Visit Our Store</a> | 
+//               <a href="${process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app'}/support" style="color: ${NISHITAS_COLORS.primary}; text-decoration: none; font-weight: 600;">Support Center</a>
 //             </p>
 //           </div>
 //         </div>
@@ -135,7 +135,7 @@
       
 //       Need help? Contact our support team at: ${from.email}
       
-//       Visit us at: ${process.env.FRONTEND_URL || 'http://localhost:3000'}
+//       Visit us at: ${process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app'}
 //     `;
 
 //     // Send email using the system email configuration
@@ -223,7 +223,7 @@ const sendPasswordResetOTP = async (email, otp, userName) => {
     console.log(`📧 Attempting to send password reset OTP to: ${email}`);
     console.log(`📧 From: ${from.email} (${from.name})`);
 
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    const frontendUrl = process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app';
     const currentYear = new Date().getFullYear();
 
     // ============================================================

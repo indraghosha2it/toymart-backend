@@ -74,7 +74,7 @@ const sendContactFormEmails = async (formData) => {
 
     const currentDate = formatDate(new Date());
     const productInterest = subject || 'General Inquiry';
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    const frontendUrl = process.env.FRONTEND_URL || 'https://dashing-melba-2bf5aa.netlify.app';
 
     // ============================================================
     // 1. CUSTOMER CONFIRMATION EMAIL
