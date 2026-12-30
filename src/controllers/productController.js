@@ -988,7 +988,8 @@ const getProducts = async (req, res) => {
     }
 
     if (category) {
-      query.category = category;
+      const categories = Array.isArray(category) ? category : [category];
+      query.category = categories.length > 1 ? { $in: categories } : categories[0];
     }
 
     if (subcategory) {
