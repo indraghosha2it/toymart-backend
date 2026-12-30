@@ -289,7 +289,7 @@ const sendOTPEmail = async (email, otp, contactPerson) => {
     console.log(`📧 Attempting to send OTP email to: ${email}`);
     console.log(`📧 From: ${from.email} (${from.name})`);
 
-    const frontendUrl = process.env.FRONTEND_URL || process.env.NEXT_PUBLIC_APP_URL || 'https://dashing-melba-2bf5aa.netlify.app';
+    const frontendUrl = process.env.FRONTEND_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
     const currentYear = new Date().getFullYear();
 
     // ============================================================
